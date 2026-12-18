@@ -526,4 +526,65 @@ html:has(dialog[open]){overflow:hidden}
   #studio textarea{height:120px}
 }
 #read-direct{font:13px var(--serif);color:var(--gold);background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;padding:10px 14px;min-height:44px}
-.show-constellation #read-direct{display:none}
+.show-constellation + .invitation #read-direct{visibility:hidden;pointer-events:none}
+.show-constellation + .invitation .status-note{display:none}
+.reading-letter .christmas-scene *{animation-play-state:paused!important}
+.writing .sound-toggle:not([hidden]) ~ .dateline{display:none}
+.writing .sound-toggle{margin:0 auto 14px}
+#return-to-tree:focus:not(:focus-visible){outline:none}
+@media(min-width:701px){
+  .letter-paper{padding-top:0}
+  .letter-topline{
+    position:sticky;top:0;z-index:2;background:inherit;
+    min-height:68px;padding:6px 28px 6px 0;align-items:center
+  }
+  .letter-topline>.close-button{top:12px;right:-24px}
+}
+@media(max-width:920px){
+  .writing .sound-toggle{
+    margin:0 0 3px;padding:0;border:0;border-radius:0;background:none;
+    min-width:0;text-align:left;font:12px var(--mono);color:var(--gold)
+  }
+  .writing .greeting h1{line-height:1.06}
+  .writing .page-shell{
+    padding-top:max(8px,env(safe-area-inset-top));
+    padding-left:max(12px,env(safe-area-inset-left));
+    padding-right:max(12px,env(safe-area-inset-right))
+  }
+}
+@media(max-width:367px){
+  .writing .greeting h1{font-size:22px}
+  .letter-topline{gap:4px;padding-right:28px}
+  .letter-topline .dialog-sound{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px){
+  body:not(.writing) .site-header{height:44px}
+  .flight-layer{left:44%;overflow:clip}
+  .envelope-stage{height:min(260px,100svh - 114px)}
+  .flying-envelope{scale:.79}
+  .reveal-dialog h2{font-size:19px}
+  body:not(.writing) #main{
+    display:grid;grid-template-columns:42% 58%;grid-template-rows:1fr 1fr;align-items:center;
+    padding-bottom:6px
+  }
+  body:not(.writing) .greeting{grid-column:1;grid-row:1;align-self:end;margin:0}
+  body:not(.writing) .greeting h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.7px}
+  body:not(.writing) .invitation{grid-column:1;grid-row:2;align-self:start;margin:10px 0 0}
+  body:not(.writing) .christmas-scene{
+    grid-column:2;grid-row:1/3;margin:0;
+    --land-line:clamp(4px,calc((100svh - 168px) / 35),9px);
+    height:calc(35 * var(--land-line) + 112px);
+    --sleigh-space:0px;align-self:center
+  }
+  body:not(.writing) .tree-wrap{width:100%;top:2px}
+  body:not(.writing) #ascii-tree{min-height:0;font-size:calc(var(--land-line) * 1.18);line-height:var(--land-line);letter-spacing:.55px}
+  body:not(.writing) .gift{font-size:8px;line-height:7px}
+  body:not(.writing) .tree-hint{font-size:13px;line-height:1.25;margin:0}
+  body:not(.writing) .dateline,.hanging-star{display:none}
+  .constellation-card{padding-bottom:4px;margin-bottom:2px}
+  #hidden-wish{margin:3px auto;font-size:13px}
+  #name-stars{height:clamp(72px,24svh,105px)}
+  .constellation-card time{margin-top:0;font-size:10px}
+  .constellation .quiet-button{padding:0 5px;font-size:11px}
+  .reveal-dialog{height:min(355px,100svh - 42px);overflow:visible}
+}

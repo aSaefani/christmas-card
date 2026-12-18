@@ -48,8 +48,9 @@
 
   document.body.classList.add('writing');
   const cover = byId('main');
-  cover.inert = true;
-  cover.setAttribute('aria-hidden', 'true');
+  cover.querySelector('.christmas-scene').inert = true;
+  cover.querySelector('.greeting').prepend(byId('sound-toggle'));
+  cover.querySelector('#greeting-title').setAttribute('aria-hidden', 'true');
   cover.after(byId('stationery').content);
   byId('invalid-card').hidden = !location.hash;
   const form = byId('compose');

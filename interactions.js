@@ -2,7 +2,199 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  if (window.writing) return;
+  const giftDialog = $('gift-dialog');
+  const label = (button, text) => {
+    if (!button) return;
+    const target = button.querySelector('[data-label]');
+    (target || button).textContent = text;
+  };
+  let soundActive = false;
+  let audioContext = null;
+  let musicGain = null;
+  let musicLevel = .85;
+  const soundControls = document.querySelectorAll('#sound-toggle, .dialog-sound');
+  const muteKey = 'sepucuk-natal-muted';
+  let muted = false;
+  try { muted = localStorage.getItem(muteKey) === 'true'; } catch (_) {}
+  function isPlaying() {
+    return !muted && audioContext?.state === 'running';
+  }
+  function updateSoundToggle() {
+    const playing = isPlaying();
+    const action = playing ? 'Bisukan' : muted ? 'Bunyikan' : 'Putar musik';
+    for (const button of soundControls) {
+      if (button.id === 'sound-toggle') {
+        button.setAttribute('aria-label', action);
+        if (muted || playing) button.setAttribute('aria-pressed', String(muted));
+        else button.removeAttribute('aria-pressed');
+        label(button, muted ? 'Dibisukan' : playing ? 'Suara aktif' : action);
+      } else {
+        label(button, action);
+      }
+    }
+  }
+  let melodyTimer = 0;
+  let noteIndex = 0;
+  const pitches = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 };
+  const opening = [['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5]];
+  const notes = [...opening, ['E',1],['D',1],['D',1],['E',1],['D',2],['G',2], ...opening, ['G',1],['G',1],['F',1],['D',1],['C',4], [null,2]];
+  let nextNoteTime = 0;
+  const beat = 60 / 108;
+  function setMusicLevel(level) {
+    musicLevel = level;
+    if (!audioContext || !musicGain) return;
+    musicGain.gain.cancelScheduledValues(audioContext.currentTime);
+    musicGain.gain.setTargetAtTime(muted ? 0 : level, audioContext.currentTime, muted ? .025 : .25);
+  }
+  function playBell(frequency, volume, when = audioContext?.currentTime, duration = 1.1) {
+    if (muted || !audioContext || audioContext.state !== 'running') return;
+    const now = when;
+    for (const [ratio, strength] of [[1, 1], [2, 0.22], [3, 0.065]]) {
+      const tone = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      tone.type = 'sine';
+      tone.frequency.value = frequency * ratio;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(volume * strength, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + .3);
+      tone.connect(gain);
+      gain.connect(musicGain);
+      tone.start(now);
+      tone.stop(now + duration + .4);
+      tone.onended = () => { tone.disconnect(); gain.disconnect(); };
+    }
+  }
+  function rustlePaper() {
+    if (muted || audioContext?.state !== 'running' || !audioContext.createBuffer) return;
+    const rate = audioContext.sampleRate;
+    const buffer = audioContext.createBuffer(1, Math.floor(rate * .42), rate);
+    const samples = buffer.getChannelData(0);
+    let previous = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / samples.length;
+      previous = .8 * previous + .2 * (Math.random() * 2 - 1);
+      const envelope = Math.sin(Math.PI * t) ** 2 * (.6 + .4 * Math.cos(t * 14));
+      samples[i] = previous * envelope * .065;
+    }
+    const paper = audioContext.createBufferSource();
+    paper.buffer = buffer;
+    paper.connect(musicGain);
+    paper.onended = () => paper.disconnect();
+    paper.start();
+  }
+  document.addEventListener('sleigh-pass', () => {
+    if (muted || audioContext?.state !== 'running' || document.hidden) return;
+    playBell(1567.98, .009, audioContext.currentTime, .15);
+    playBell(2093, .006, audioContext.currentTime + .15, .13);
+  });
+  function startMelody() {
+    updateSoundToggle();
+    clearInterval(melodyTimer);
+    melodyTimer = 0;
+    if (audioContext?.state !== 'running' || document.hidden || muted) return;
+    if (!soundActive && musicLevel === .85) {
+      const now = audioContext.currentTime;
+      musicGain.gain.setValueAtTime(0, now);
+      musicGain.gain.setTargetAtTime(musicLevel, now, .26);
+    }
+    soundActive = true;
+    const schedule = () => {
+      if (audioContext.state !== 'running' || document.hidden) return;
+      if (nextNoteTime < audioContext.currentTime) nextNoteTime = audioContext.currentTime + .04;
+      while (nextNoteTime < audioContext.currentTime + .25) {
+        const [pitch, beats] = notes[noteIndex];
+        if (pitch) {
+          playBell(pitches[pitch], .031, nextNoteTime, beats * beat * .95);
+          if (beats >= 2) playBell(pitches[pitch] / 4, .014, nextNoteTime + .045, beats * beat);
+        }
+        nextNoteTime += beats * beat;
+        noteIndex = (noteIndex + 1) % notes.length;
+      }
+    };
+    schedule();
+    melodyTimer = setInterval(schedule, 80);
+  }
+  async function startMusic() {
+    if (muted || document.hidden || (isPlaying() && melodyTimer)) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      if (!audioContext || audioContext.state === 'closed') {
+        nextNoteTime = 0;
+        audioContext = new Audio();
+        musicGain = audioContext.createGain();
+        musicGain.gain.value = musicLevel;
+        musicGain.connect(audioContext.destination);
+        audioContext.addEventListener('statechange', startMelody);
+      }
+      if (audioContext.state !== 'running') await audioContext.resume();
+      if (!melodyTimer) startMelody();
+    } catch (_) { /* Music can retry on the next touch. */ }
+  }
+  const chimes = {
+    wish: [1046.5, 1318.51, 1567.98],
+    rudolph: [783.99, 659.25, 1046.5],
+    star: [783.99, 1174.66, 1567.98]
+  };
+  async function playGiftChime(kind) {
+    await startMusic();
+    if (muted || document.hidden || !giftDialog.open || audioContext?.state !== 'running') return;
+    const when = audioContext.currentTime;
+    chimes[kind].forEach((pitch, index) => {
+      playBell(pitch, .074 - index * .013, when + index * .085, .32);
+    });
+  }
+  function stopSchedule() {
+    clearInterval(melodyTimer);
+    melodyTimer = 0;
+    nextNoteTime = 0;
+  }
+  function applyMute(value) {
+    muted = value;
+    setMusicLevel(musicLevel);
+    if (muted) stopSchedule();
+    else if (!document.hidden) startMusic();
+    updateSoundToggle();
+  }
+  function toggleSound(event) {
+    event.stopPropagation();
+    applyMute(isPlaying());
+    try { localStorage.setItem(muteKey, String(muted)); } catch (_) {}
+  }
+  window.addEventListener?.('storage', event => {
+    if (event.key === muteKey) applyMute(event.newValue === 'true');
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopSchedule();
+      if (audioContext?.state === 'running') audioContext.suspend().catch(() => {});
+    } else startMusic();
+  });
+  window.addEventListener?.('pageshow', event => {
+    if (!event.persisted) return;
+    try { muted = localStorage.getItem(muteKey) === 'true'; } catch (_) {}
+    applyMute(muted);
+  });
+  if (window.AudioContext || window.webkitAudioContext) {
+    updateSoundToggle();
+    for (const button of soundControls) {
+      button.hidden = false;
+      button.addEventListener('click', toggleSound);
+    }
+  }
+  // A blocked resume can stay pending. Retry on a gesture using the same context.
+  function unlockMusic(event) {
+    if (muted || isPlaying() || event.target.closest?.('#sound-toggle, .dialog-sound')) return;
+    startMusic();
+  }
+  document.addEventListener('pointerup', unlockMusic, { passive: true });
+  document.addEventListener('click', unlockMusic);
+  startMusic();
+
+  if (window.writing) {
+    document.addEventListener('scene-reading', event => setMusicLevel(event.detail.active ? .22 : .85));
+    return;
+  }
 
   function stableKey(text) {
     // Content identity only, not a security or cryptographic boundary.
@@ -18,16 +210,10 @@
   const storageKey = 'sepucuk-gifts-' + stableKey(JSON.stringify(letter));
 
   const status = (message) => { if ($('status-note')) $('status-note').textContent = message; };
-  const label = (button, text) => {
-    if (!button) return;
-    const target = button.querySelector('[data-label]');
-    (target || button).textContent = text;
-  };
   window.renderLetter(letter);
 
   const letterDialog = $('letter-dialog');
   const revealDialog = $('reveal-dialog');
-  const giftDialog = $('gift-dialog');
   let revealState = 'idle';
   let hasReadLetter = false;
   function calmScene(active) {
@@ -61,8 +247,8 @@
   }
   async function openLetter() {
     if (document.querySelector('dialog[open]') || revealState !== 'idle') return;
+    clearTimeout(motionDataTimer);
     returnFocus = document.activeElement;
-
     revealController = new AbortController();
     const signal = revealController.signal;
     setReveal('gathering');
@@ -107,7 +293,8 @@
     resetMotionTracking();
     cooldownUntil = Math.max(cooldownUntil, performance.now() + 1200);
     if (returnFocus instanceof HTMLElement) returnFocus.focus({ preventScroll: true });
-    if ($('tree-hint')) $('tree-hint').textContent = motionEnabled ? 'Goyangkan HP lagi untuk baca ulang.' : 'Klik pohon lagi untuk baca ulang.';
+    if (motionEnabled) $('tree-hint').textContent = 'Goyangkan HP lagi untuk baca ulang.';
+    else if (desktopTreeEnabled && hint) hint.textContent = isTouchDevice ? 'Ketuk pohon untuk baca ulang.' : 'Klik pohon lagi untuk baca ulang.';
     status('');
     document.dispatchEvent(new CustomEvent('constellation-reveal', { detail: { name: letter.recipient } }));
   }
@@ -292,169 +479,6 @@
   setPaused(paused);
   reduceMotion.addEventListener?.('change', (event) => setPaused(event.matches));
 
-  let soundActive = false;
-  let audioContext = null;
-  let musicGain = null;
-  let musicLevel = .85;
-  const soundControls = document.querySelectorAll('#sound-toggle, .dialog-sound');
-  const muteKey = 'sepucuk-natal-muted';
-  let muted = false;
-  try { muted = localStorage.getItem(muteKey) === 'true'; } catch (_) {}
-  function isPlaying() {
-    return !muted && audioContext?.state === 'running';
-  }
-  function updateSoundToggle() {
-    const playing = isPlaying();
-    const action = playing ? 'Bisukan' : muted ? 'Bunyikan' : 'Putar musik';
-    for (const button of soundControls) {
-      if (button.id === 'sound-toggle') {
-        button.setAttribute('aria-label', playing || muted ? 'Bisukan audio' : action);
-        if (muted || playing) button.setAttribute('aria-pressed', String(muted));
-        else button.removeAttribute('aria-pressed');
-        label(button, muted ? 'Dibisukan' : playing ? 'Suara aktif' : action);
-      } else {
-        label(button, action);
-      }
-    }
-  }
-  let melodyTimer = 0;
-  let noteIndex = 0;
-  const pitches = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 };
-  const opening = [['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5]];
-  const notes = [...opening, ['E',1],['D',1],['D',1],['E',1],['D',2],['G',2], ...opening, ['G',1],['G',1],['F',1],['D',1],['C',4], [null,2]];
-  let nextNoteTime = 0;
-  const beat = 60 / 108;
-  function setMusicLevel(level) {
-    musicLevel = level;
-    if (!audioContext || !musicGain) return;
-    musicGain.gain.cancelScheduledValues(audioContext.currentTime);
-    musicGain.gain.setTargetAtTime(muted ? 0 : level, audioContext.currentTime, muted ? .025 : .25);
-  }
-  function playBell(frequency, volume, when = audioContext?.currentTime, duration = 1.1) {
-    if (muted || !audioContext || audioContext.state !== 'running') return;
-    const now = when;
-    for (const [ratio, strength] of [[1, 1], [2, 0.22], [3, 0.065]]) {
-      const tone = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      tone.type = 'sine';
-      tone.frequency.value = frequency * ratio;
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(volume * strength, now + 0.018);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + .3);
-      tone.connect(gain);
-      gain.connect(musicGain);
-      tone.start(now);
-      tone.stop(now + duration + .4);
-      tone.onended = () => { tone.disconnect(); gain.disconnect(); };
-    }
-  }
-  function rustlePaper() {
-    if (muted || audioContext?.state !== 'running' || !audioContext.createBuffer) return;
-    const rate = audioContext.sampleRate;
-    const buffer = audioContext.createBuffer(1, Math.floor(rate * .42), rate);
-    const samples = buffer.getChannelData(0);
-    let previous = 0;
-    for (let i = 0; i < samples.length; i++) {
-      const t = i / samples.length;
-      previous = .8 * previous + .2 * (Math.random() * 2 - 1);
-      const envelope = Math.sin(Math.PI * t) ** 2 * (.6 + .4 * Math.cos(t * 14));
-      samples[i] = previous * envelope * .065;
-    }
-    const paper = audioContext.createBufferSource();
-    paper.buffer = buffer;
-    paper.connect(musicGain);
-    paper.onended = () => paper.disconnect();
-    paper.start();
-  }
-  document.addEventListener('sleigh-pass', () => {
-    if (muted || audioContext?.state !== 'running' || document.hidden) return;
-    playBell(1567.98, .009, audioContext.currentTime, .15);
-    playBell(2093, .006, audioContext.currentTime + .15, .13);
-  });
-  function startMelody() {
-    updateSoundToggle();
-    clearInterval(melodyTimer);
-    melodyTimer = 0;
-    if (audioContext?.state !== 'running' || document.hidden || muted) return;
-    if (!soundActive && musicLevel === .85) {
-      const now = audioContext.currentTime;
-      musicGain.gain.setValueAtTime(0, now);
-      musicGain.gain.setTargetAtTime(musicLevel, now, .26);
-    }
-    soundActive = true;
-    const schedule = () => {
-      if (audioContext.state !== 'running' || document.hidden) return;
-      if (nextNoteTime < audioContext.currentTime) nextNoteTime = audioContext.currentTime + .04;
-      while (nextNoteTime < audioContext.currentTime + .25) {
-        const [pitch, beats] = notes[noteIndex];
-        if (pitch) {
-          playBell(pitches[pitch], .031, nextNoteTime, beats * beat * .95);
-          if (beats >= 2) playBell(pitches[pitch] / 4, .014, nextNoteTime + .045, beats * beat);
-        }
-        nextNoteTime += beats * beat;
-        noteIndex = (noteIndex + 1) % notes.length;
-      }
-    };
-    schedule();
-    melodyTimer = setInterval(schedule, 80);
-  }
-  async function startMusic() {
-    if (muted || document.hidden) return;
-    try {
-      const Audio = window.AudioContext || window.webkitAudioContext;
-      if (!Audio) return;
-      if (!audioContext || audioContext.state === 'closed') {
-        audioContext = new Audio();
-        musicGain = audioContext.createGain();
-        musicGain.gain.value = musicLevel;
-        musicGain.connect(audioContext.destination);
-        audioContext.addEventListener('statechange', startMelody);
-      }
-      if (audioContext.state !== 'running') await audioContext.resume();
-      if (!melodyTimer) startMelody();
-    } catch (_) { /* Music can retry on the next touch. */ }
-  }
-  const chimes = {
-    wish: [1046.5, 1318.51, 1567.98],
-    rudolph: [783.99, 659.25, 1046.5],
-    star: [783.99, 1174.66, 1567.98]
-  };
-  async function playGiftChime(kind) {
-    await startMusic();
-    if (muted || document.hidden || !giftDialog.open || audioContext?.state !== 'running') return;
-    const when = audioContext.currentTime;
-    chimes[kind].forEach((pitch, index) => {
-      playBell(pitch, .074 - index * .013, when + index * .085, .32);
-    });
-  }
-  function toggleSound(event) {
-    event.stopPropagation();
-    muted = isPlaying();
-    updateSoundToggle();
-    try { localStorage.setItem(muteKey, String(muted)); } catch (_) {}
-    setMusicLevel(musicLevel);
-    if (muted) {
-      clearInterval(melodyTimer);
-      melodyTimer = 0;
-      nextNoteTime = 0;
-    } else startMusic();
-  }
-  if (window.AudioContext || window.webkitAudioContext) {
-    updateSoundToggle();
-    for (const button of soundControls) {
-      button.hidden = false;
-      button.addEventListener('click', toggleSound);
-    }
-  }
-  // A blocked resume can stay pending. Retry on a gesture using the same context.
-  function unlockMusic(event) {
-    if (muted || isPlaying() || event.target.closest?.('#sound-toggle, .dialog-sound')) return;
-    startMusic();
-  }
-  document.addEventListener('pointerup', unlockMusic, { passive: true });
-  document.addEventListener('click', unlockMusic);
-  startMusic();
-
   let motionEnabled = false;
   let gravityEstimate = null;
   let previousSampleTime = null;
@@ -482,6 +506,7 @@
     if (!acceleration) return;
     if (!sawMotionData) {
       sawMotionData = true;
+      hint.textContent = hasReadLetter ? 'Goyangkan HP lagi untuk baca ulang.' : 'Goyangkan HP 3 kali untuk membuka surat.';
       clearTimeout(motionDataTimer);
       status('');
     }
@@ -526,7 +551,7 @@
   function enableDesktopTree() {
     if (desktopTreeEnabled) return;
     desktopTreeEnabled = true;
-    const desktopPrompt = 'Klik pohon Natal untuk membuka suratmu.';
+    const desktopPrompt = isTouchDevice && !isFineDesktop ? 'Ketuk pohon Natal untuk membuka suratmu.' : 'Klik pohon Natal untuk membuka suratmu.';
     if (hint) hint.textContent = desktopPrompt;
     if (tree) {
       tree.setAttribute('role', 'button');
@@ -535,11 +560,18 @@
       tree.addEventListener('click', openLetter);
     }
   }
+  document.addEventListener('tree-restored', () => {
+    resetMotionTracking();
+    status('');
+    if (motionEnabled && !sawMotionData) watchForMotion();
+  });
   function watchForMotion() {
     clearTimeout(motionDataTimer);
     sawMotionData = false;
     motionDataTimer = setTimeout(() => {
-      if (!document.hidden && !sawMotionData) status('Sensor belum merespons. Kamu bisa buka tanpa goyangan.');
+      if (!document.hidden && !sawMotionData && constellation.hidden && revealState === 'idle' && !giftDialog.open) {
+        hint.textContent = 'Sensor belum merespons. Buka surat dengan mengetuk tombol di bawah.';
+      }
     }, 4000);
   }
   function enableMotion() {
@@ -590,12 +622,8 @@
     if (document.hidden) {
       clearTimeout(motionDataTimer);
       cancelReveal();
-      clearInterval(melodyTimer);
-      melodyTimer = 0;
-      audioContext?.suspend().catch(() => {});
     } else {
-      if (motionEnabled) watchForMotion();
-      startMusic();
+      if (motionEnabled && constellation.hidden && revealState === 'idle') watchForMotion();
     }
   });
 

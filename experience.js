@@ -42,11 +42,22 @@
     const words = nameText.split(/\s+/);
     const lines = [''];
     ink.font = `${fontSize}px Georgia, serif`;
+    // Wrap a long handle by grapheme before sizing the entire constellation.
+    const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
     for (const word of words) {
       const last = lines.length - 1;
-      const candidate = `${lines[last]} ${word}`.trim();
-      if (ink.measureText(candidate).width > nameWidth - 36 && lines[last]) lines.push(word);
-      else lines[last] = candidate;
+      const candidate = (lines[last] + ' ' + word).trim();
+      if (ink.measureText(candidate).width <= nameWidth - 36) {
+        lines[last] = candidate;
+        continue;
+      }
+      if (lines[last]) lines.push('');
+      const parts = segmenter ? Array.from(segmenter.segment(word), part => part.segment) : Array.from(word);
+      for (const part of parts) {
+        const i = lines.length - 1;
+        if (lines[i] && ink.measureText(lines[i] + part).width > nameWidth - 36) lines.push(part);
+        else lines[i] += part;
+      }
     }
     fontSize = Math.min(fontSize, (nameHeight - 24) / (lines.length * 1.35));
     ink.font = `${fontSize}px Georgia, serif`;
@@ -278,12 +289,14 @@
     scene.classList.add('show-constellation');
     sizeName(); drawName(performance.now()); wake();
     returnToTree.focus({ preventScroll: true });
+    constellation.scrollIntoView({block:'nearest',behavior:'instant'});
   });
   returnToTree.addEventListener('click', () => {
     constellation.hidden = true;
     scene.classList.remove('show-constellation');
     document.dispatchEvent(new Event('tree-restored'));
     document.getElementById('tree-hint').focus({ preventScroll: true });
+    scene.scrollIntoView({block:'nearest',behavior:'instant'});
   });
   let wishTimer;
   document.addEventListener('gift-star', event => {

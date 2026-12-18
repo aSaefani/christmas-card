@@ -39,6 +39,10 @@ python -m pip install playwright
 python test_creator.py
 python test_card.py
 python test_motion.py
+python -m playwright install webkit
+python test_regression.py
 ```
+
+Tes regresi memeriksa Chrome dan WebKit saat layar diputar, surat panjang digulir, serta hadiah dan rasi dibuka. Pemeriksaan audio memakai Chrome. Tambahkan `--live` pada perintah tes regresi untuk memeriksa situs yang sudah terbit.
 
 Lihat [panduan publikasi](HOSTING.md) untuk menyiapkan paket dan memverifikasi situs.

@@ -175,11 +175,10 @@
 
   // Keep the sleigh between the greeting and the gifts on narrow screens.
   const flightCanvas = document.getElementById('santa-flight');
-  const flight = flightCanvas?.getContext('2d');
+  const flight = window.writing ? null : flightCanvas?.getContext('2d');
   const flightLayer = flightCanvas?.parentElement;
-  const flightArea = document.querySelector('.page-shell');
   const flightMargin = 12;
-  const compactFlight = window.matchMedia('(max-width:700px)');
+  const compactFlight = window.matchMedia('(max-width:700px), (orientation:landscape) and (max-height:500px)');
   // Four strides per cycle. Rasterize each pose only once per canvas size.
   const poses = [];
   let flightBottom = 0, lastPass = 0;
@@ -187,7 +186,7 @@
   let flightWidth = 0, flightHeight = 0, flightTop = 12, flightScale = 0, flightPose = -1;
   let lastMaskTilt = null;
   function maskTree(tiltX = 0, tiltY = 0) {
-    if (!flightLayer || !orbitCharacter || !orbitLine) return;
+    if (!flight || !flightLayer || !orbitCharacter || !orbitLine) return;
     const layer = flightLayer.getBoundingClientRect();
     const wrap = tree.parentElement;
     const scene = wrap.parentElement;
@@ -209,26 +208,24 @@
   }
   document.addEventListener('constellation-reveal', () => {
     constellationVisible = true;
-    flightCanvas.hidden = compactFlight.matches;
+    flightCanvas.hidden = true;
     flightLayer.style.clipPath = '';
   });
   document.addEventListener('tree-restored', () => {
     constellationVisible = false;
     flightCanvas.hidden = false;
+    sizeFlight();
     maskTree(Math.round(parallax.x * 7), Math.round(parallax.y * 5));
+    draw();
   });
   function sizeFlight() {
     if (!flight) return;
-    flightCanvas.hidden = compactFlight.matches && constellationVisible;
-    const rect = flightArea.getBoundingClientRect();
+    flightCanvas.hidden = constellationVisible;
+    // Use the scene's own column in landscape. Keep the sleigh below the name.
+    const rect = flightLayer.getBoundingClientRect();
     flightWidth = rect.width; flightHeight = rect.height;
-    if (compactFlight.matches) {
-      flightTop = tree.closest('.christmas-scene').getBoundingClientRect().top - rect.top;
-      flightBottom = tree.getBoundingClientRect().bottom - rect.top;
-    } else {
-      flightTop = Math.max(flightMargin, flightArea.querySelector('.site-header').offsetHeight + 4);
-      flightBottom = flightHeight;
-    }
+    flightTop = tree.closest('.christmas-scene').getBoundingClientRect().top - rect.top;
+    flightBottom = tree.getBoundingClientRect().bottom - rect.top;
     const art = window.ChristmasFlight;
     flightScale = Math.max(0, Math.min(.76, (compactFlight.matches ? Math.min(flightWidth * .53, 260) : flightWidth * .70) / art.width,
       (flightWidth - flightMargin * 2) / art.width,
@@ -396,10 +393,10 @@
     elapsed += last ? Math.min((now - last) / 1000, .1) : 0;
     last = now;
     // Santa moves on every display frame. Share one 30 Hz clock for slow effects.
-    const step = 1 / 30;
+    const step = window.writing && compactFlight.matches ? 1 / 24 : 1 / 30;
     const due = elapsed - paintedAt >= step - .001;
     if (treeVisible && !constellationVisible && due) drawOrbits(elapsed);
-    drawFlight(elapsed);
+    if (flight && treeVisible) drawFlight(elapsed);
     if (due) {
       drawSnow();
       paintedAt += Math.max(1, Math.floor((elapsed - paintedAt + .001) / step)) * step;
@@ -428,6 +425,7 @@
   document.addEventListener('scene-reading', event => {
     if (reading === event.detail.active) return;
     reading = event.detail.active;
+    document.body.classList.toggle('reading-letter', reading);
     sync();
   });
   motionQuery.addEventListener('change', event => { paused = event.matches || document.body.classList.contains('paused'); sync(); });
@@ -435,14 +433,14 @@
     document.body.classList.toggle('scene-idle', document.hidden);
     sync();
   });
-  if ('ResizeObserver' in window) {
+  if (flight && 'ResizeObserver' in window) {
     const flightAreaObserver = new ResizeObserver(() => {
-      if (flightWidth === flightArea.clientWidth && Math.abs(flightHeight - flightArea.clientHeight) < 1) return;
+      if (Math.abs(flightWidth - flightLayer.clientWidth) < 1 && Math.abs(flightHeight - flightLayer.clientHeight) < 1) return;
       sizeFlight();
       maskTree();
       drawFlight(elapsed);
     });
-    flightAreaObserver.observe(flightArea);
+    flightAreaObserver.observe(flightLayer);
   }
   window.addEventListener('resize', resize, { passive: true }); resize(); sync();
 })();
