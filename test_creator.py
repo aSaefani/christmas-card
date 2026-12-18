@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 BUNDLE = (Path(__file__).resolve().parent / 'dist/index.html').read_bytes()
-PUBLIC = 'https://sepucuk-natal.pages.dev/'
+PUBLIC = 'https://christmas-card-ark.pages.dev/'
 live = '--live' in sys.argv
 base = PUBLIC if live else 'https://card.test/'
 errors = []
@@ -36,6 +36,8 @@ with sync_playwright() as driver:
         editor = open_page(mobile,width)
         result = editor.goto(base)
         assert result.ok, result.status
+        assert editor.title() == 'christmas-card'
+        assert editor.locator('meta[property="og:site_name"]').get_attribute('content') == 'christmas-card'
         if live:
             assert result.body()==BUNDLE,'Unexpected live bundle'
         expect(editor.locator('#compose')).to_be_visible()
@@ -65,7 +67,12 @@ with sync_playwright() as driver:
         other=editor.input_value('#share-url')
         assert other != url
         reader = open_page(mobile,width)
-        reader.goto(url)
+        if live and width == 320:
+            reader.goto(url.replace(PUBLIC, 'https://sepucuk-natal.pages.dev/'))
+            assert reader.url == url, 'Legacy address must preserve the card fragment'
+        else:
+            reader.goto(url)
+        assert reader.title() == 'christmas-card'
         check_width(reader)
         expect(reader.locator('#compose')).to_have_count(0)
         expect(reader.locator('#recipient-preview')).to_have_text(who)

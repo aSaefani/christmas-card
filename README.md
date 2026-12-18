@@ -1,6 +1,6 @@
-# Sepucuk Natal
+# christmas-card
 
-[Buat kartu di sepucuk-natal.pages.dev](https://sepucuk-natal.pages.dev/)
+[Buat kartu di christmas-card-ark.pages.dev](https://christmas-card-ark.pages.dev/)
 
 Tulis nama penerima dan isi surat. Nama pengirim boleh dikosongkan. Pilih **Pratinjau surat** untuk membaca hasilnya, lalu **Buat tautan** untuk menyalin tautan atau membagikannya melalui perangkat yang mendukung.
 
@@ -18,7 +18,7 @@ Penerima bisa membuka surat dengan menggoyangkan ponsel tiga kali, memilih **Buk
 Jalankan dari akar repositori dengan Node.js dan Python 3.
 
 ```sh
-node build.js --site=https://sepucuk-natal.pages.dev/
+node build.js --site=https://christmas-card-ark.pages.dev/
 python -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 

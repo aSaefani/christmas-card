@@ -43,7 +43,6 @@
   window.writing = !window.christmasLetter;
   byId('new-letter').href = base;
   if (!window.writing) {
-    document.title = 'Sepucuk Natal untukmu';
     return;
   }
 
@@ -109,7 +108,7 @@
   native.hidden = !navigator.share || publicBase.startsWith('file:');
   native.onclick = async () => {
     try {
-      await navigator.share({title: 'Sepucuk Natal untukmu', url:url.value});
+      await navigator.share({title: 'christmas-card', url:url.value});
     } catch (error) {
       if (error.name !== 'AbortError') note.textContent = 'Gunakan Salin tautan untuk mengirim kartu ini.';
     }
