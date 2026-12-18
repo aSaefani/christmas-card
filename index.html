@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080e19">
+  <meta name="description" content="Sepohon Natal dari huruf, sebentang langit bersalju, dan sepucuk surat untukmu.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sepucuk Natal · Kartu Natal untukmu">
+  <meta property="og:description" content="Sebuah pohon dari huruf, langit bersalju, dan surat yang menunggu untuk ditemukan.">
+  <meta property="og:image" content="./share-preview.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pohon Natal ASCII berkilau, Santa, dan langit antariksa bersalju">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Sepucuk Natal · Buat kartu Natal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <noscript>Aktifkan JavaScript untuk membuat atau membaca kartu Natal.</noscript>
+  <template id="stationery">
+    <section id="studio" aria-labelledby="write-title">
+      <form id="compose">
+        <div class="postmark" aria-hidden="true">
+          <svg viewBox="0 0 115 86" fill="none" stroke="currentColor">
+            <g transform="rotate(9 77 42)">
+              <path fill="currentColor" d="M47 6h60v72H47z" stroke="#f4eddb" stroke-width="5" stroke-dasharray="3 3"/>
+              <g stroke="#f4eddb"><rect x="53" y="12" width="48" height="60"/>
+              <path d="m77 22 2 5 5 1-5 2-2 5-2-5-5-2 5-1zM77 36 65 47h6L61 58h32L83 47h6zM77 58v7M59 65h36M63 25v7m-3-3h6m25 8v7m-3-3h6"/></g>
+            </g>
+            <g stroke="#957d54" stroke-width="1.4"><circle cx="30" cy="55" r="22"/><circle cx="30" cy="55" r="18"/>
+              <path d="M47 46q8 -4 17 0t17 0M50 52q7 -4 15 0t17 0M50 58q7 -4 15 0t17 0"/></g>
+            <text x="30" y="59" text-anchor="middle" fill="#75623e" stroke="none" font-size="11" font-family="Georgia">25.12</text>
+          </svg>
+        </div>
+        <h1 id="write-title">Tulis surat Natal</h1>
+        <p class="intro">Bagikan lewat satu tautan.</p>
+        <p id="invalid-card" role="alert" hidden>Tautan kartu tidak lengkap atau rusak. Minta pengirim menyalin ulang seluruh tautan.</p>
+        <label for="to">Untuk</label>
+        <input id="to" required maxlength="60" autocomplete="off" placeholder="Nama penerima" dir="auto">
+        <div class="message-label"><label for="message">Isi surat</label><span id="count">0 / 4000</span></div>
+        <textarea id="message" rows="5" required maxlength="4000" placeholder="Natal ini, aku ingin bilang…" dir="auto"></textarea>
+        <label for="from">Dari <span>(opsional)</span></label>
+        <input id="from" maxlength="60" autocomplete="off" placeholder="Nama atau panggilanmu" dir="auto">
+        <div class="compose-actions">
+          <button type="submit" value="preview" class="ink">Pratinjau surat</button>
+          <button type="submit" value="create" class="pine">Buat tautan <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="1.5" width="18" height="13" rx="1"/><path d="m1 2 9 7 9-7"/></svg></button>
+        </div>
+        <p class="privacy">Siapa pun yang punya tautannya bisa membaca surat ini.</p>
+      </form>
+      <dialog id="sharing" aria-labelledby="ready-title">
+        <button class="close-button" type="button" aria-label="Kembali menulis" id="back-to-edit">×</button>
+        <h2 id="ready-title">Kartu untuk <bdi id="ready-name"></bdi></h2>
+        <p id="share-help">Salin tautan ini dan kirim ke penerima. Kalau surat diubah, buat tautan baru.</p>
+        <input id="share-url" type="text" readonly aria-label="Tautan kartu" dir="ltr">
+        <div class="compose-actions">
+          <button type="button" id="copy-url" class="pine">Salin tautan</button>
+          <button type="button" id="native-share" class="ink" hidden>Bagikan</button>
+        </div>
+        <p id="share-note" role="status"></p>
+        <a id="open-card" target="_blank" rel="noopener noreferrer">Buka kartu di tab baru ↗</a>
+      </dialog>
+    </section>
+  </template>
+  <canvas id="cosmos" aria-hidden="true"></canvas>
+  <canvas id="snowfall" aria-hidden="true"></canvas>
+  <canvas id="stardust" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="page-shell">
+    <div class="flight-layer" aria-hidden="true"><canvas id="santa-flight"></canvas></div>
+    <header class="site-header">
+      <div class="card-date">
+        <span class="wordmark-star" aria-hidden="true">✧</span>
+        <a id="new-letter" href="./">Buat kartu</a>
+      </div>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Putar musik" hidden>
+        <span aria-hidden="true" data-label>Putar musik</span>
+      </button>
+    </header>
+
+    <main id="main">
+      <section class="greeting" aria-labelledby="greeting-title">
+        <p class="dateline"><span aria-hidden="true">+ · *</span> 25 Desember <span aria-hidden="true">* · +</span></p>
+        <h1 id="greeting-title">Merry Christmas, <span class="greeting-name" id="recipient-preview" dir="auto">Untukmu</span></h1>
+      </section>
+
+      <section class="christmas-scene" aria-label="Pohon Natal ASCII, hadiah, dan salju">
+        <pre class="hanging-star ascii-decoration" aria-hidden="true">  |
+  |
+ \|/
+--*--
+ /|\</pre>
+        <div class="tree-wrap">
+          <div class="tree-halo" aria-hidden="true"></div>
+          <canvas id="orbit-lights" aria-hidden="true"></canvas>
+          <pre id="ascii-tree" role="img" aria-label="Pohon Natal berhias lampu dan ornamen"><span class="tree-art" aria-hidden="true"></span></pre>
+          <div class="gifts" aria-label="Tiga hadiah kecil, ketuk untuk menemukan kejutan">
+            <button type="button" class="gift-button gift-red" data-gift="wish" aria-label="Buka hadiah merah: sebuah pesan"><pre class="gift" aria-hidden="true">  .-. .-.
+  \  X  /
+ .---'---.
+/____|___/|
+|____|___|/</pre></button>
+            <button type="button" class="gift-button gift-gold" data-gift="star" aria-label="Buka hadiah emas: sebuah bintang"><pre class="gift" aria-hidden="true">    .-. .-.
+    \  X  /
+ .---'---'---.
+/_____|_____/|
+|     |     ||
+|_____|_____|/</pre></button>
+            <button type="button" class="gift-button gift-green" data-gift="rudolph" aria-label="Buka hadiah biru: Rudolf, teman kecil"><pre class="gift" aria-hidden="true"> .-..-.
+ \ X /
+ .-'-'-.
+/___|__/|
+|___|__|/</pre></button>
+          </div>
+          <pre class="snow-ground" aria-hidden="true">       __..____       ____..__
+  _..-'        '-----'        '-.._
+ '·································'</pre>
+        </div>
+        <div class="scene-caption">
+          <p id="tree-hint" tabindex="-1" class="tree-hint" aria-live="polite"></p>
+        </div>
+        <section id="constellation" class="constellation" aria-labelledby="constellation-label constellation-name" hidden>
+          <div class="constellation-card">
+            <span id="constellation-label" class="sr-only">Rasi</span>
+            <span id="constellation-name" class="sr-only"></span>
+            <button type="button" id="wish-star" aria-label="Ketuk tiga kali untuk membaca pesan rahasia" aria-controls="hidden-wish" aria-expanded="false">*</button>
+            <canvas id="name-stars" aria-hidden="true"></canvas>
+            <time datetime="12-25">25 Desember</time>
+          </div>
+          <p id="hidden-wish" hidden>Aku harap kamu tahu, ada seseorang yang selalu bangga sama kamu.</p>
+          <div class="rasi-actions">
+            <button id="save-stars" class="quiet-button" type="button">Simpan rasi</button>
+            <button id="return-to-tree" class="quiet-button" type="button">Kembali ke pohon</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="invitation" aria-label="Buka surat Natal">
+        <button id="read-direct" type="button" hidden>Buka tanpa goyangan</button>
+        <p id="status-note" class="status-note" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+  </div>
+
+
+  <dialog id="reveal-dialog" class="reveal-dialog" aria-labelledby="reveal-title">
+    <button id="cancel-reveal" type="button" class="close-button reveal-close" aria-label="Batalkan pembukaan surat">×</button>
+    <div class="envelope-stage" aria-hidden="true">
+      <div class="flying-envelope">
+        <pre class="envelope-sheet">.------------------.
+|  satu pesan      |
+|  khusus untukmu  |
+|                  |
+'------------------'</pre>
+        <pre class="envelope-body">.----------------------.
+|\                    /|
+| \                  / |
+|  \                /  |
+|   '--------------'   |
+|                      |
+'----------------------'</pre>
+        <pre class="envelope-flap">\                      /
+ \                    /
+  \                  /
+   '----------------'</pre>
+        <span class="envelope-seal">*</span>
+      </div>
+    </div>
+    <h2 id="reveal-title">Ada yang ingin kusampaikan.</h2>
+  </dialog>
+
+  <dialog id="gift-dialog" class="gift-dialog" aria-labelledby="gift-title">
+    <button id="close-gift" class="close-button" type="button" aria-label="Tutup hadiah">×</button>
+    <button type="button" class="dialog-sound" hidden>Putar musik</button>
+    <pre id="gift-art" aria-hidden="true"></pre>
+    <h2 id="gift-title"></h2>
+    <p id="gift-message"></p>
+  </dialog>
+
+  <dialog id="letter-dialog" class="letter-dialog" aria-labelledby="letter-title">
+    <div class="letter-paper">
+      <div class="letter-topline">
+        <span tabindex="-1" autofocus>Sepucuk surat Natal</span>
+        <button type="button" class="dialog-sound" hidden>Putar musik</button>
+        <span class="letter-date">25 / 12</span>
+        <button id="close-letter" class="close-button" type="button" aria-label="Tutup surat">×</button>
+      </div>
+      <p class="letter-salutation">Untuk <span id="letter-recipient" dir="auto">Untukmu</span>,</p>
+      <h2 id="letter-title">Selamat Natal!</h2>
+      <div id="letter-message" dir="auto" class="letter-message"></div>
+      <div class="letter-signoff"><span>Dengan hangat,</span><p id="letter-sender" dir="auto"></p></div>
+      <div class="letter-bottom"><span class="pine-sprig" aria-hidden="true">\\\__*__///</span><span>Selamat Natal.</span></div>
+    </div>
+  </dialog>
+
+  <script src="creator.js"></script>
+  <script src="santa-art.js"></script>
+  <script src="scene.js"></script>
+  <script src="experience.js"></script>
+  <script src="interactions.js"></script>
+</body>
+</html>
