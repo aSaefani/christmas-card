@@ -40,7 +40,7 @@
         <label for="to">Untuk</label>
         <input id="to" required maxlength="60" autocomplete="off" placeholder="Nama penerima" dir="auto">
         <div class="message-label"><label for="message">Isi surat</label><span id="count">0 / 4000</span></div>
-        <textarea id="message" rows="5" required maxlength="4000" placeholder="Natal ini, aku ingin bilang…" dir="auto"></textarea>
+        <textarea id="message" aria-describedby="count" rows="5" required maxlength="4000" placeholder="Natal ini, aku ingin bilang…" dir="auto"></textarea>
         <label for="from">Dari <span>(opsional)</span></label>
         <input id="from" maxlength="60" autocomplete="off" placeholder="Nama atau panggilanmu" dir="auto">
         <div class="compose-actions">
@@ -50,10 +50,13 @@
         <p class="privacy">Siapa pun yang punya tautannya bisa membaca surat ini.</p>
       </form>
       <dialog id="sharing" aria-labelledby="ready-title">
-        <button class="close-button" type="button" aria-label="Kembali menulis" id="back-to-edit">×</button>
+        <div class="dialog-bar">
+          <button class="close-button" type="button" aria-label="Kembali menulis" id="back-to-edit">×</button>
+          <button type="button" class="dialog-sound" hidden>Putar musik</button>
+        </div>
         <h2 id="ready-title">Kartu untuk <bdi id="ready-name"></bdi></h2>
         <p id="share-help">Salin tautan ini dan kirim ke penerima. Kalau surat diubah, buat tautan baru.</p>
-        <input id="share-url" type="text" readonly aria-label="Tautan kartu" dir="ltr">
+        <input id="share-url" aria-describedby="share-help" type="text" readonly aria-label="Tautan kartu" dir="ltr">
         <div class="compose-actions">
           <button type="button" id="copy-url" class="pine">Salin tautan</button>
           <button type="button" id="native-share" class="ink" hidden>Bagikan</button>
@@ -129,6 +132,7 @@
             <time datetime="12-25">25 Desember</time>
           </div>
           <p id="hidden-wish" hidden>Aku harap kamu tahu, ada seseorang yang selalu bangga sama kamu.</p>
+          <p id="save-note" class="status-note" role="status"></p>
           <div class="rasi-actions">
             <button id="save-stars" class="quiet-button" type="button">Simpan rasi</button>
             <button id="return-to-tree" class="quiet-button" type="button">Kembali ke pohon</button>
@@ -172,11 +176,15 @@
   </dialog>
 
   <dialog id="gift-dialog" class="gift-dialog" aria-labelledby="gift-title">
-    <button id="close-gift" class="close-button" type="button" aria-label="Tutup hadiah">×</button>
-    <button type="button" class="dialog-sound" hidden>Putar musik</button>
+    <div class="dialog-bar">
+      <button id="close-gift" class="close-button" type="button" aria-label="Tutup hadiah">×</button>
+      <button type="button" class="dialog-sound" hidden>Putar musik</button>
+    </div>
     <pre id="gift-art" aria-hidden="true"></pre>
-    <h2 id="gift-title"></h2>
-    <p id="gift-message"></p>
+    <div class="gift-copy">
+      <h2 id="gift-title"></h2>
+      <p id="gift-message"></p>
+    </div>
   </dialog>
 
   <dialog id="letter-dialog" class="letter-dialog" aria-labelledby="letter-title">

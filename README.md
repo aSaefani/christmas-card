@@ -41,8 +41,9 @@ python test_card.py
 python test_motion.py
 python -m playwright install webkit
 python test_regression.py
+python test_resilience.py
 ```
 
-Tes regresi memeriksa Chrome dan WebKit saat layar diputar, surat panjang digulir, serta hadiah dan rasi dibuka. Pemeriksaan audio memakai Chrome. Tambahkan `--live` pada perintah tes regresi untuk memeriksa situs yang sudah terbit.
+Tes regresi memeriksa Chrome dan WebKit saat layar diputar, surat panjang digulir, serta hadiah dan rasi dibuka. Pemeriksaan audio memakai Chrome. Tes ketahanan memeriksa akses keyboard, pembatasan browser dan pemulihan setelah kegagalan ekspor PNG. Tambahkan `--live` pada perintah tes regresi untuk memeriksa situs yang sudah terbit.
 
 Lihat [panduan publikasi](HOSTING.md) untuk menyiapkan paket dan memverifikasi situs.

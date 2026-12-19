@@ -283,7 +283,9 @@
   $('close-letter')?.addEventListener('click', closeLetter);
   $('cancel-reveal').addEventListener('click', cancelReveal);
   revealDialog.addEventListener('cancel', event => { event.preventDefault(); cancelReveal(); });
-  revealDialog.addEventListener('close', () => { if (revealState !== 'letter') cancelReveal(); });
+  revealDialog.addEventListener('close', () => {
+    if (!revealDialog.open && (revealState === 'envelope' || revealState === 'opening')) cancelReveal();
+  });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && revealState === 'gathering') cancelReveal(); });
   function finishReading() {
     if (letterDialog.open || revealState !== 'letter') return;
@@ -443,6 +445,7 @@
       $('gift-title').textContent = gifts[kind].title;
       $('gift-message').textContent = gifts[kind].message;
       giftDialog.showModal();
+      giftDialog.scrollTop = 0;
       calmScene(true);
       setMusicLevel(.4);
       playGiftChime(kind);
@@ -450,7 +453,7 @@
   });
   $('close-gift').addEventListener('click', () => giftDialog.close());
   giftDialog.addEventListener('close', () => {
-    if (giftDialog.open) return;
+    if (giftDialog.open || revealState !== 'idle') return;
     calmScene(false);
     setMusicLevel(.85);
     giftFocus?.focus({ preventScroll: true });
@@ -546,6 +549,12 @@
   const hint = $('tree-hint');
   const tree = $('ascii-tree');
   const constellation = $('constellation');
+  // Retain click/tap activation and allow keyboard users to use Space on this control only.
+  tree?.addEventListener('keydown', event => {
+    if (event.key !== ' ' || tree.getAttribute('role') !== 'button') return;
+    event.preventDefault();
+    if (!event.repeat) tree.click();
+  });
   let requestingMotion = false;
   let desktopTreeEnabled = false;
   function enableDesktopTree() {
@@ -557,6 +566,7 @@
       tree.setAttribute('role', 'button');
       tree.setAttribute('tabindex', '0');
       tree.setAttribute('aria-label', desktopPrompt);
+      tree.setAttribute('aria-keyshortcuts','Space');
       tree.addEventListener('click', openLetter);
     }
   }
@@ -582,6 +592,7 @@
     tree.setAttribute('role', 'img');
     tree.setAttribute('aria-label', 'Pohon Natal berhias lampu dan ornamen');
     tree.removeAttribute('tabindex');
+    tree.removeAttribute('aria-keyshortcuts');
     tree.removeEventListener('click', requestMotion);
     status('');
     watchForMotion();
@@ -599,6 +610,7 @@
     tree.setAttribute('role', 'button');
     tree.setAttribute('tabindex', '0');
     tree.setAttribute('aria-label', hint.textContent);
+    tree.setAttribute('aria-keyshortcuts','Space');
     tree.addEventListener('click', requestMotion);
   }
   const isTouchDevice = window.navigator?.maxTouchPoints > 0;

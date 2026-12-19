@@ -12,9 +12,12 @@ with sync_playwright() as p:
     orbit_first = page.evaluate(orbit_snapshot)
     bulb = page.locator('.ornament-motion').first
     original = bulb.evaluate('(el)=>getComputedStyle(el).transform')
-    page.wait_for_timeout(400)
-    assert first != page.evaluate(snapshot)
-    assert orbit_first != page.evaluate(orbit_snapshot)
+    # A busy test host can deliver only a couple of frames in a fixed delay.
+    def expect_changes(ids, initial):
+        page.wait_for_function('''({ids,initial}) => ids.every((id,i) =>
+          document.getElementById(id).toDataURL() !== initial[i])''',
+          arg={'ids':ids,'initial':initial},polling=100,timeout=3500)
+    expect_changes(['santa-flight','orbit-lights'], [first, orbit_first])
     assert page.locator('#orbit-lights').evaluate('(el)=>getComputedStyle(el).pointerEvents') == 'none'
     assert original != bulb.evaluate('(el)=>getComputedStyle(el).transform')
     assert page.locator('#motion-toggle').count() == 0
@@ -28,8 +31,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(420)
     assert background() == frozen
     page.locator('#close-gift').click()
-    page.wait_for_timeout(420)
-    assert all(a != b for a,b in zip(background(), frozen))
+    expect_changes(['snowfall','santa-flight','orbit-lights'], frozen)
     print('PASS: limited mobile animations, snow, Santa and lights pause behind gift and resume')
     reduced = browser.new_page(reduced_motion='reduce')
     reduced.goto(URL)

@@ -132,12 +132,14 @@
     ink.restore();
   }
   const saveStars = document.getElementById('save-stars');
-  saveStars.addEventListener('click', () => {
+  const saveNote = document.getElementById('save-note');
+  saveStars.addEventListener('click', async () => {
+    saveNote.textContent = '';
     const card = document.createElement('canvas');
     card.width = 900; card.height = 1200;
     const ink = card.getContext('2d');
     if (!ink || !namePoints.length) {
-      document.getElementById('status-note').textContent = 'Gambar belum siap. Coba simpan lagi.';
+      saveNote.textContent = 'Gambar belum siap. Coba simpan lagi.';
       return;
     }
     ink.fillStyle = '#080e19'; ink.fillRect(0, 0, 900, 1200);
@@ -161,17 +163,20 @@
     const download = document.createElement('a');
     download.download = 'Rasi-' + nameText.replace(/[^\p{L}\p{N}-]+/gu, '-') + '.png';
     saveStars.disabled = true;
-    card.toBlob(blob => {
-      saveStars.disabled = false;
-      if (!blob) {
-        document.getElementById('status-note').textContent = 'Gambar belum tersimpan. Coba lagi.';
-        return;
-      }
+    try {
+      const blob = await new Promise(resolve => card.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('PNG export unavailable');
       const url = URL.createObjectURL(blob);
-      download.href = url;
-      document.body.append(download); download.click(); download.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }, 'image/png');
+      download.href = url;
+      document.body.append(download);
+      download.click();
+    } catch {
+      saveNote.textContent = 'Gambar belum tersimpan. Coba lagi.';
+    } finally {
+      download.remove();
+      saveStars.disabled = false;
+    }
   });
   function resize() {
     if (width === innerWidth && height === innerHeight && dust.width === Math.round(width * pixelRatio())) return;
@@ -283,6 +288,7 @@
   });
   document.addEventListener('constellation-reveal', event => {
     resetWish();
+    saveNote.textContent = '';
     nameText = String(event.detail.name).slice(0, 60);
     document.getElementById('constellation-name').textContent = nameText;
     constellation.hidden = false; nameVisible = true; revealTime = performance.now(); lastNameFrame = 0;
@@ -295,7 +301,8 @@
     constellation.hidden = true;
     scene.classList.remove('show-constellation');
     document.dispatchEvent(new Event('tree-restored'));
-    document.getElementById('tree-hint').focus({ preventScroll: true });
+    const trigger = document.querySelector('#ascii-tree[role=button]') || document.getElementById('read-direct');
+    trigger.focus({ preventScroll: true });
     scene.scrollIntoView({block:'nearest',behavior:'instant'});
   });
   let wishTimer;

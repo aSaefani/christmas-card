@@ -1,7 +1,11 @@
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
-  const base = new URL(location.pathname, location.href).href;
+  const baseUrl = new URL(location.href);
+  baseUrl.hash = '';
+  baseUrl.search = '';
+  const base = baseUrl.href;
+  const hasContent = value => /[^\s\p{Cf}\p{Cc}]/u.test(value);
   const fallback = 'Sahabatku';
   const publicBase = location.protocol === 'file:' ? document.querySelector('link[rel=canonical]')?.href || base : base;
   const sample = new URLSearchParams(location.search).get('to')?.trim().slice(0, 60);
@@ -21,7 +25,7 @@
       const data = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
       if (!Array.isArray(data) || data.length !== 3 || data.some(v => typeof v !== 'string')) return null;
       const [recipient, message, sender] = data;
-      if (!recipient.trim() || !message.trim() || recipient.length > 60 || sender.length > 60 ||
+      if (!hasContent(recipient) || !hasContent(message) || recipient.length > 60 || sender.length > 60 ||
           message.length > 4000 || /[\r\n]/.test(recipient + sender)) return null;
       return {recipient, message, sender};
     } catch { return null; }
@@ -58,10 +62,10 @@
   const preview = byId('letter-dialog'), share = byId('sharing');
   const url = byId('share-url'), note = byId('share-note');
   function syncForm() {
-    showName(to.value.trim() || fallback);
+    showName(hasContent(to.value) ? to.value.trim() : fallback);
     byId('count').textContent = message.value.length + ' / 4000';
-    to.setCustomValidity(to.value.trim() ? '' : 'Tulis nama penerima dulu.');
-    message.setCustomValidity(message.value.trim() ? '' : 'Tulis isi surat dulu.');
+    to.setCustomValidity(hasContent(to.value) ? '' : 'Tulis nama penerima dulu.');
+    message.setCustomValidity(hasContent(message.value) ? '' : 'Tulis isi surat dulu.');
   }
   form.addEventListener('input', syncForm);
   window.addEventListener('pageshow', syncForm);
@@ -71,7 +75,7 @@
     event.preventDefault();
     syncForm();
     if (!form.reportValidity()) return;
-    const card = {recipient: to.value.trim(), message: message.value, sender: from.value.trim()};
+    const card = {recipient: to.value.trim(), message: message.value, sender: hasContent(from.value) ? from.value.trim() : ''};
     document.dispatchEvent(new CustomEvent('scene-reading', {detail:{active:true}}));
     if (event.submitter?.value !== 'create') {
       window.renderLetter(card);
@@ -88,11 +92,14 @@
       url.value.length > 2000 ? 'Tautan panjang. Pastikan aplikasi pesan tidak memotongnya saat dikirim.' :
       'Kirim tautan ini ke penerima. Kalau surat diubah, buat tautan baru.';
     share.showModal();
+    share.scrollTop = 0;
   });
   byId('close-letter').onclick = () => preview.close();
   byId('back-to-edit').onclick = () => share.close();
   for (const dialog of [preview,share]) {
-    dialog.addEventListener('close', () => document.dispatchEvent(new CustomEvent('scene-reading', {detail:{active:false}})));
+    dialog.addEventListener('close', () => {
+      if (!preview.open && !share.open) document.dispatchEvent(new CustomEvent('scene-reading', {detail:{active:false}}));
+    });
   }
   url.addEventListener('click', () => url.select());
   byId('copy-url').onclick = async () => {
