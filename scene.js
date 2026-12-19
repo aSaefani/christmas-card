@@ -193,7 +193,7 @@
     if (scene.classList.contains('show-constellation')) return;
     const sceneRect = scene.getBoundingClientRect();
     const center = sceneRect.left - layer.left + sceneRect.width / 2 + tiltX;
-    const top = sceneRect.top - layer.top + wrap.offsetTop + tree.offsetTop + tiltY;
+    const top = tree.getBoundingClientRect().top - layer.top + tiltY;
     const left = [], right = [];
     const halfWidths = [...crown.map(line => (line.length - 1) / 2), ...Array.from({length:26},(_, i)=>foliageWidth(i)), 1, 3];
     halfWidths.forEach((half,i) => {
@@ -379,7 +379,7 @@
       skyContext.fillText('.', x, h * (.25 + (x / w) * .35) + Math.sin(i * 5.1) * 110);
     }
     decorateSky();
-    sizeFlight(); sizeOrbits(); maskTree(); draw();
+    sizeFlight(); sizeOrbits(); maskTree(Math.round(parallax.x * 7), Math.round(parallax.y * 5)); draw();
   }
   function draw() {
     drawFlight(elapsed);
@@ -434,13 +434,17 @@
     sync();
   });
   if (flight && 'ResizeObserver' in window) {
-    const flightAreaObserver = new ResizeObserver(() => {
-      if (Math.abs(flightWidth - flightLayer.clientWidth) < 1 && Math.abs(flightHeight - flightLayer.clientHeight) < 1) return;
+    // The centered scene can move even when the viewport size stays the same
+    // (sensor permission, a wrapped name, font loading or a changed hint).
+    const observer = new ResizeObserver(() => {
       sizeFlight();
-      maskTree();
+      maskTree(Math.round(parallax.x * 7), Math.round(parallax.y * 5));
       drawFlight(elapsed);
     });
-    flightAreaObserver.observe(flightLayer);
+    observer.observe(flightLayer);
+    observer.observe(document.querySelector('.greeting'));
+    observer.observe(document.querySelector('.invitation'));
+    observer.observe(tree);
   }
   window.addEventListener('resize', resize, { passive: true }); resize(); sync();
 })();

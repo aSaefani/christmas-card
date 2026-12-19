@@ -42,8 +42,9 @@ python test_motion.py
 python -m playwright install webkit
 python test_regression.py
 python test_resilience.py
+python test_shared_link.py
 ```
 
-Tes regresi memeriksa Chrome dan WebKit saat layar diputar, surat panjang digulir, serta hadiah dan rasi dibuka. Pemeriksaan audio memakai Chrome. Tes ketahanan memeriksa akses keyboard, pembatasan browser dan pemulihan setelah kegagalan ekspor PNG. Tambahkan `--live` pada perintah tes regresi untuk memeriksa situs yang sudah terbit.
+Tes tautan membuka kartu di tab baru, menguji kondisi tanpa data sensor, dan menyimulasikan tab tersembunyi saat animasi amplop berjalan. Tes regresi memeriksa Chrome dan WebKit saat layar diputar, surat panjang digulir, serta hadiah dan rasi dibuka. Pemeriksaan audio memakai Chrome. Tes ketahanan memeriksa akses keyboard, pembatasan browser dan pemulihan setelah kegagalan ekspor PNG. Tambahkan `--live` pada perintah tes regresi untuk memeriksa situs yang sudah terbit.
 
 Lihat [panduan publikasi](HOSTING.md) untuk menyiapkan paket dan memverifikasi situs.

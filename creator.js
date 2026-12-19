@@ -33,6 +33,7 @@
   function showName(name) {
     byId('recipient-preview').textContent = name;
     byId('recipient-preview').classList.toggle('long-name', name.length > 16);
+    byId('recipient-preview').classList.toggle('extended-name', name.length > 32);
   }
   window.renderLetter = ({recipient, message, sender}) => {
     showName(recipient);
@@ -47,6 +48,8 @@
   window.writing = !window.christmasLetter;
   byId('new-letter').href = base;
   if (!window.writing) {
+    // Lay out the real name before the scene measures its flight path.
+    window.renderLetter(window.christmasLetter);
     return;
   }
 

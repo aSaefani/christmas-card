@@ -210,7 +210,6 @@
   const storageKey = 'sepucuk-gifts-' + stableKey(JSON.stringify(letter));
 
   const status = (message) => { if ($('status-note')) $('status-note').textContent = message; };
-  window.renderLetter(letter);
 
   const letterDialog = $('letter-dialog');
   const revealDialog = $('reveal-dialog');
@@ -230,10 +229,36 @@
   }
   function waitForReveal(milliseconds, signal) {
     return new Promise((resolve, reject) => {
-      const aborted = () => { clearTimeout(timer); reject(new DOMException('Cancelled', 'AbortError')); };
-      const timer = setTimeout(() => { signal.removeEventListener('abort', aborted); resolve(); }, milliseconds);
-      if (signal.aborted) aborted();
-      else signal.addEventListener('abort', aborted, { once: true });
+      // Count only foreground time, just as the CSS animation does.
+      let remaining = milliseconds;
+      let started = 0;
+      let timer = null;
+      function cleanup() {
+        clearTimeout(timer);
+        document.removeEventListener('visibilitychange', syncTimer);
+        signal.removeEventListener('abort', aborted);
+      }
+      function aborted() {
+        cleanup();
+        reject(new DOMException('Cancelled', 'AbortError'));
+      }
+      function syncTimer() {
+        if (timer !== null) {
+          clearTimeout(timer);
+          remaining -= performance.now() - started;
+          timer = null;
+        }
+        if (document.hidden) return;
+        started = performance.now();
+        timer = setTimeout(() => {
+          cleanup();
+          resolve();
+        }, Math.max(0, remaining));
+      }
+      if (signal.aborted) return aborted();
+      signal.addEventListener('abort', aborted, {once:true});
+      document.addEventListener('visibilitychange', syncTimer);
+      syncTimer();
     });
   }
   function cancelReveal() {
@@ -242,7 +267,8 @@
     setReveal('idle');
     if (revealDialog.open) revealDialog.close();
     setMusicLevel(.85);
-    status(motionEnabled ? 'Suratmu tetap di sini. Goyangkan HP lagi saat kamu siap.' : 'Suratmu tetap di sini. Klik pohon lagi saat kamu siap.');
+    status('Suratmu tetap di sini. Buka lagi saat kamu siap.');
+    if (motionEnabled && !sawMotionData) watchForMotion();
     if (returnFocus instanceof HTMLElement) returnFocus.focus({ preventScroll: true });
   }
   async function openLetter() {
@@ -295,7 +321,7 @@
     resetMotionTracking();
     cooldownUntil = Math.max(cooldownUntil, performance.now() + 1200);
     if (returnFocus instanceof HTMLElement) returnFocus.focus({ preventScroll: true });
-    if (motionEnabled) $('tree-hint').textContent = 'Goyangkan HP lagi untuk baca ulang.';
+    if (motionEnabled && !desktopTreeEnabled) $('tree-hint').textContent = 'Goyangkan HP lagi untuk baca ulang.';
     else if (desktopTreeEnabled && hint) hint.textContent = isTouchDevice ? 'Ketuk pohon untuk baca ulang.' : 'Klik pohon lagi untuk baca ulang.';
     status('');
     document.dispatchEvent(new CustomEvent('constellation-reveal', { detail: { name: letter.recipient } }));
@@ -573,14 +599,18 @@
   document.addEventListener('tree-restored', () => {
     resetMotionTracking();
     status('');
-    if (motionEnabled && !sawMotionData) watchForMotion();
+    if (motionEnabled && !sawMotionData) {
+      enableDesktopTree();
+      hint.textContent = 'Ketuk pohon untuk baca ulang.';
+    }
   });
   function watchForMotion() {
     clearTimeout(motionDataTimer);
     sawMotionData = false;
     motionDataTimer = setTimeout(() => {
-      if (!document.hidden && !sawMotionData && constellation.hidden && revealState === 'idle' && !giftDialog.open) {
-        hint.textContent = 'Sensor belum merespons. Buka surat dengan mengetuk tombol di bawah.';
+      if (!document.hidden && !sawMotionData && constellation.hidden && revealState === 'idle') {
+        enableDesktopTree();
+        hint.textContent = 'Ketuk pohon untuk membuka surat.';
       }
     }, 4000);
   }
@@ -633,7 +663,6 @@
     resetMotionTracking();
     if (document.hidden) {
       clearTimeout(motionDataTimer);
-      cancelReveal();
     } else {
       if (motionEnabled && constellation.hidden && revealState === 'idle') watchForMotion();
     }

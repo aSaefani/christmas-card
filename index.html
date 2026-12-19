@@ -123,7 +123,7 @@
         <div class="scene-caption">
           <p id="tree-hint" tabindex="-1" class="tree-hint" aria-live="polite"></p>
         </div>
-        <section id="constellation" class="constellation" aria-labelledby="constellation-label constellation-name" hidden>
+        <section id="constellation" tabindex="-1" class="constellation" aria-labelledby="constellation-label constellation-name" hidden>
           <div class="constellation-card">
             <span id="constellation-label" class="sr-only">Rasi</span>
             <span id="constellation-name" class="sr-only"></span>
@@ -131,7 +131,10 @@
             <canvas id="name-stars" aria-hidden="true"></canvas>
             <time datetime="12-25">25 Desember</time>
           </div>
-          <p id="hidden-wish" hidden>Aku harap kamu tahu, ada seseorang yang selalu bangga sama kamu.</p>
+          <div class="wish-space" aria-live="polite">
+            <p id="wish-hint"></p>
+            <p id="hidden-wish" hidden>Aku harap kamu tahu, ada seseorang yang selalu bangga sama kamu.</p>
+          </div>
           <p id="save-note" class="status-note" role="status"></p>
           <div class="rasi-actions">
             <button id="save-stars" class="quiet-button" type="button">Simpan rasi</button>
@@ -205,8 +208,8 @@
 
   <script src="creator.js"></script>
   <script src="santa-art.js"></script>
+  <script src="interactions.js"></script>
   <script src="scene.js"></script>
   <script src="experience.js"></script>
-  <script src="interactions.js"></script>
 </body>
 </html>

@@ -16,6 +16,51 @@
   let namePoints = [], nameText = '', nameWidth = 0, nameHeight = 0, revealTime = 0;
   let lastNameFrame = 0, paintedPoints = 0;
   let nameVisible = false;
+  let nameLayout = null, hiddenAt = null;
+  const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
+
+  // Each trial reflows the words. Shrinking a fixed set of lines made long
+  // names tiny in landscape even though there was space on the sides.
+  function layoutName(ctx) {
+    const maxWidth = Math.max(1, nameWidth - 24);
+    const words = nameText.split(/\s+/).map(text => ({
+      text, parts: segmenter ? Array.from(segmenter.segment(text), p => p.segment) : Array.from(text)
+    }));
+    let size = Math.min(50, Math.floor(nameWidth / 7));
+    while (size > 0) {
+      const font = size + 'px Georgia, serif';
+      const spacing = size * 1.22;
+      ctx.font = font;
+      const lines = [''];
+      for (const {text, parts} of words) {
+        const i = lines.length - 1;
+        const candidate = (lines[i] + ' ' + text).trim();
+        if (ctx.measureText(candidate).width <= maxWidth) {
+          lines[i] = candidate;
+          continue;
+        }
+        if (lines[i]) lines.push('');
+        for (const part of parts) {
+          const row = lines.length - 1;
+          if (lines[row] && ctx.measureText(lines[row] + part).width > maxWidth) lines.push(part);
+          else lines[row] += part;
+        }
+      }
+      if (lines.length * spacing <= nameHeight - 14 || size <= 7) return {lines, font, spacing};
+      size--;
+    }
+    return null;
+  }
+  function traceName(ctx, color) {
+    const {lines, font, spacing} = nameLayout;
+    ctx.save();
+    ctx.font = font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    lines.forEach((line, i) => ctx.fillText(line, nameWidth/2, nameHeight/2 + (i - (lines.length-1)/2)*spacing));
+    ctx.restore();
+  }
   if ('IntersectionObserver' in window) {
     const visibility = new IntersectionObserver(entries => { nameVisible = entries[0].isIntersecting; if (nameVisible) wake(); });
     visibility.observe(constellation);
@@ -38,34 +83,9 @@
     sample.height = Math.max(1, Math.round(nameHeight));
     const ink = sample.getContext('2d', { willReadFrequently: true });
     if (!ink) return;
-    let fontSize = Math.min(50, nameWidth / 8);
-    const words = nameText.split(/\s+/);
-    const lines = [''];
-    ink.font = `${fontSize}px Georgia, serif`;
-    // Wrap a long handle by grapheme before sizing the entire constellation.
-    const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
-    for (const word of words) {
-      const last = lines.length - 1;
-      const candidate = (lines[last] + ' ' + word).trim();
-      if (ink.measureText(candidate).width <= nameWidth - 36) {
-        lines[last] = candidate;
-        continue;
-      }
-      if (lines[last]) lines.push('');
-      const parts = segmenter ? Array.from(segmenter.segment(word), part => part.segment) : Array.from(word);
-      for (const part of parts) {
-        const i = lines.length - 1;
-        if (lines[i] && ink.measureText(lines[i] + part).width > nameWidth - 36) lines.push(part);
-        else lines[i] += part;
-      }
-    }
-    fontSize = Math.min(fontSize, (nameHeight - 24) / (lines.length * 1.35));
-    ink.font = `${fontSize}px Georgia, serif`;
-    const widest = Math.max(...lines.map(line => ink.measureText(line).width));
-    if (widest > nameWidth - 32) fontSize *= (nameWidth - 32) / widest;
-    ink.font = `${fontSize}px Georgia, serif`;
-    ink.fillStyle = '#fff'; ink.textAlign = 'center'; ink.textBaseline = 'middle';
-    lines.forEach((line, index) => ink.fillText(line, nameWidth / 2, nameHeight / 2 + (index - (lines.length - 1) / 2) * fontSize * 1.35));
+    nameLayout = layoutName(ink);
+    if (!nameLayout) return;
+    traceName(ink, '#fff');
     const pixels = ink.getImageData(0, 0, sample.width, sample.height).data;
     const points = [];
     for (let top = 4; top < sample.height; top += 2) {
@@ -73,8 +93,8 @@
         if (pixels[(top * sample.width + left) * 4 + 3] > 85) points.push({ x: left, y: top, phase: (left * 7 + top * 11) % 31 });
       }
     }
-    const stride = Math.max(1, Math.ceil(points.length / 650));
-    namePoints = points.filter((_, index) => index % stride === 0);
+    const count = Math.min(720, points.length);
+    namePoints = Array.from({length: count}, (_, i) => points[Math.floor(i * points.length / count)]);
   }
   function paintStars(ctx, visible, now, still, start = 0) {
     ctx.lineWidth = .45;
@@ -91,17 +111,20 @@
     }
   }
   function drawName(now) {
-    if (!nameContext || constellation.hidden) return;
+    if (!nameContext || !nameLayout || constellation.hidden) return;
     if (!reduced.matches && lastNameFrame && now - lastNameFrame < 32) return;
     lastNameFrame = now;
     const progress = reduced.matches ? 1 : Math.min(1, (now - revealTime) / 1700);
     const visible = Math.floor(namePoints.length * progress);
-    // Static mobile stars only need painting once, as they appear.
+    // Trace a faint baseline for small strokes that fall between star samples.
+    // Mobile draws it once, after the reveal, instead of on every frame.
     if (compact.matches && !reduced.matches) {
+      if (progress === 1 && paintedPoints < namePoints.length) traceName(nameContext, 'rgba(243,222,173,.44)');
       paintStars(nameContext, visible, now, true, paintedPoints);
       paintedPoints = visible;
     } else {
       nameContext.clearRect(0, 0, nameWidth, nameHeight);
+      traceName(nameContext, 'rgba(243,222,173,' + (.44 * progress) + ')');
       paintStars(nameContext, visible, now, reduced.matches);
       paintedPoints = 0;
     }
@@ -156,6 +179,7 @@
     const scale = Math.min(680 / Math.max(1, right-left), 152 / Math.max(1, bottom-top));
     ink.save(); ink.translate(450, 295); ink.scale(scale, scale);
     ink.translate(-(left+right)/2, -(top+bottom)/2);
+    traceName(ink, 'rgba(243,222,173,.44)');
     paintStars(ink, namePoints.length, 0, true); ink.restore();
     paintTree(ink, 450, 450);
     ink.fillStyle = '#eddbb9';
@@ -268,10 +292,13 @@
   }, { passive: true });
   const wishStar = document.getElementById('wish-star');
   const secret = document.getElementById('hidden-wish');
+  const wishHint = document.getElementById('wish-hint');
   let starTaps = 0;
   function resetWish() {
     starTaps = 0;
     secret.hidden = true;
+    wishHint.hidden = false;
+    wishHint.textContent = 'Ketuk bintang tiga kali untuk membaca pesan.';
     wishStar.setAttribute('aria-expanded', 'false');
     wishStar.setAttribute('aria-label', 'Ketuk tiga kali untuk membaca pesan rahasia');
     wishStar.textContent = '*';
@@ -280,7 +307,9 @@
     if (!secret.hidden) return resetWish();
     starTaps++;
     wishStar.textContent = '*'.repeat(starTaps);
+    wishHint.textContent = starTaps === 1 ? 'Dua ketukan lagi.' : 'Satu ketukan lagi.';
     if (starTaps === 3) {
+      wishHint.hidden = true;
       secret.hidden = false;
       wishStar.setAttribute('aria-expanded', 'true');
       wishStar.setAttribute('aria-label', 'Tutup pesan rahasia');
@@ -294,7 +323,7 @@
     constellation.hidden = false; nameVisible = true; revealTime = performance.now(); lastNameFrame = 0;
     scene.classList.add('show-constellation');
     sizeName(); drawName(performance.now()); wake();
-    returnToTree.focus({ preventScroll: true });
+    constellation.focus({ preventScroll: true });
     constellation.scrollIntoView({block:'nearest',behavior:'instant'});
   });
   returnToTree.addEventListener('click', () => {
@@ -325,8 +354,14 @@
     } else wake();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { cancelAnimationFrame(frame); frame = 0; previous = 0; }
-    else wake();
+    if (document.hidden) {
+      if (!constellation.hidden && hiddenAt === null) hiddenAt = performance.now();
+      cancelAnimationFrame(frame); frame = 0; previous = 0;
+    } else {
+      if (hiddenAt !== null) revealTime += performance.now() - hiddenAt;
+      hiddenAt = null;
+      wake();
+    }
   });
   window.addEventListener('orientationchange', () => { orientationBaseline = null; });
   window.addEventListener('resize', resize, { passive: true });
