@@ -39,15 +39,40 @@
         <p id="invalid-card" role="alert" hidden>Tautan kartu tidak lengkap atau rusak. Minta pengirim menyalin ulang seluruh tautan.</p>
         <label for="to">Untuk</label>
         <input id="to" required maxlength="60" autocomplete="off" placeholder="Nama penerima" dir="auto">
-        <div class="message-label"><label for="message">Isi surat</label><span id="count">0 / 4000</span></div>
+        <div class="message-label">
+          <label for="message">Isi surat</label>
+          <button id="ideas-toggle" type="button" class="paper-link" aria-expanded="false" aria-controls="ideas">Ide ucapan</button>
+          <span id="count">0 / 4000</span>
+        </div>
+        <section id="ideas" hidden aria-label="Contoh ucapan">
+          <label for="audience" class="sr-only">Pilih jenis ucapan</label>
+          <select id="audience">
+            <option>Sahabat</option><option>Keluarga</option><option>Pasangan</option>
+            <option>Rekan kerja</option><option>Jarak jauh</option><option>English</option>
+          </select>
+          <p id="example" aria-live="polite"></p>
+          <button id="use-example" class="paper-link" type="button">Pakai ucapan</button>
+          <small id="idea-note" role="status"></small>
+        </section>
         <textarea id="message" aria-describedby="count" rows="5" required maxlength="4000" placeholder="Natal ini, aku ingin bilang…" dir="auto"></textarea>
         <label for="from">Dari <span>(opsional)</span></label>
         <input id="from" maxlength="60" autocomplete="off" placeholder="Nama atau panggilanmu" dir="auto">
+        <details id="surprise">
+          <summary>Pesan di bintang <span>(opsional)</span></summary>
+          <p id="star-help">Setelah membaca surat, penerima bisa mengetuk bintang tiga kali untuk melihat pesan ini.</p>
+          <label for="star-note" class="sr-only">Pesan di bintang</label>
+          <input id="star-note" dir="auto" maxlength="80" autocomplete="off" aria-describedby="star-help star-count" placeholder="Misalnya, sampai jumpa di rumah!">
+          <small id="star-count">0 / 80</small>
+        </details>
         <div class="compose-actions">
           <button type="submit" value="preview" class="ink">Pratinjau surat</button>
           <button type="submit" value="create" class="pine">Buat tautan <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1" y="1.5" width="18" height="13" rx="1"/><path d="m1 2 9 7 9-7"/></svg></button>
         </div>
         <p class="privacy">Siapa pun yang punya tautannya bisa membaca surat ini.</p>
+        <div id="draft-bar" hidden>
+          <span id="draft-status" role="status"></span>
+          <button id="erase-draft" type="button" class="paper-link">Hapus draf</button>
+        </div>
       </form>
       <dialog id="sharing" aria-labelledby="ready-title">
         <div class="dialog-bar">
@@ -63,6 +88,14 @@
         </div>
         <p id="share-note" role="status"></p>
         <a id="open-card" target="_blank" rel="noopener noreferrer">Buka kartu di tab baru ↗</a>
+        <details id="qr-panel">
+          <summary>Kode QR untuk dicetak</summary>
+          <p id="qr-help" role="status"></p>
+          <a id="save-qr" download="kartu-natal.png" hidden>
+            <canvas id="qr" role="img" aria-label="Kode QR tautan kartu"></canvas>
+            Simpan kode QR (PNG)
+          </a>
+        </details>
       </dialog>
     </section>
   </template>
@@ -203,11 +236,14 @@
       <h2 id="letter-title">Selamat Natal!</h2>
       <div id="letter-message" dir="auto" class="letter-message"></div>
       <div class="letter-signoff"><span>Dengan hangat,</span><p id="letter-sender" dir="auto"></p></div>
+      <p id="star-preview" hidden>Pesan di bintang<br><bdi id="star-text"></bdi></p>
+      <a id="reply" target="_blank" rel="noopener noreferrer" hidden>Balas dengan kartu ↗</a>
       <div class="letter-bottom"><span class="pine-sprig" aria-hidden="true">\\\__*__///</span><span>Selamat Natal.</span></div>
     </div>
   </dialog>
 
   <script src="motion.js"></script>
+  <script src="vendor/qrcode-generator.min.js"></script>
   <script src="creator.js"></script>
   <script src="santa-art.js"></script>
   <script src="interactions.js"></script>

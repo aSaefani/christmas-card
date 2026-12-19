@@ -6,10 +6,18 @@ Tulis nama penerima dan isi surat. Nama pengirim boleh dikosongkan. Pilih **Prat
 
 Penerima bisa membuka surat dengan menggoyangkan ponsel tiga kali, memilih **Buka tanpa goyangan**, atau mengeklik pohon di komputer. Kartu juga memuat tiga hadiah ASCII, salju, musik, dan rasi nama yang bisa disimpan sebagai PNG. Tombol **Buat kartu** membuka formulir kosong.
 
+## Menulis dan membalas
+
+- Pilih **Ide ucapan** untuk melihat enam contoh. Contoh bisa diedit dan ditambahkan di akhir tulisan yang sudah ada.
+- Buka **Pesan di bintang** untuk menulis kejutan hingga 80 karakter. Pratinjau menampilkan pesan ini. Penerima melihatnya setelah menutup surat dan mengetuk bintang tiga kali. Tanpa isian, kartu tetap memakai pesan bawaan.
+- Draf dipulihkan saat halaman dimuat ulang di tab yang sama jika penyimpanan sesi diizinkan. Gunakan **Hapus draf** sebelum meninggalkan perangkat bersama. Tombol **Urungkan** bisa mengembalikan isian sampai pengguna mulai menulis lagi atau memuat ulang halaman.
+- Setelah membuat tautan HTTPS, pilih **Kode QR untuk dicetak** untuk menyimpan PNG. Kode dibuat di perangkat. Batas 1.000 karakter berlaku untuk panjang tautan agar gambar tidak terlalu rapat. Surat yang lebih panjang tetap dapat dibagikan lewat tautan.
+- Jika pengirim mengisi nama, **Balas dengan kartu** membuka tab penulisan dengan kedua nama ditukar. Isi surat dan kejutan tidak disalin. Pembalas perlu membagikan tautan baru sendiri.
+
 ## Isi dan privasi
 
 - Nama penerima dan pengirim dibatasi 60 karakter per kolom. Isi surat hingga 4.000 karakter, termasuk baris baru. Batas mengikuti panjang teks UTF-16 di browser.
-- Tautan membawa nama dan pesan dalam fragmen setelah tanda pagar. Browser memprosesnya secara lokal. Situs tidak menyimpan surat di basis data. Tautan ini tidak terenkripsi, bisa disalin dan dimodifikasi. Jangan sertakan rahasia.
+- Tautan membawa nama dan pesan dalam fragmen setelah tanda pagar. Browser memprosesnya secara lokal. Situs tidak menyimpan surat di basis data. Siapa pun yang memegang kode QR juga bisa membaca surat dan pesan bintang. Tautan ini tidak terenkripsi, bisa disalin dan dimodifikasi. Jangan sertakan rahasia.
 - Jika surat diubah, buat dan kirim tautan baru. Tautan lama tetap memuat surat lama dan tidak bisa dicabut satu per satu. Sebagian aplikasi bisa memotong tautan yang sangat panjang.
 - Musik mengikuti kebijakan browser. Bila putar otomatis diblokir, sentuh layar. Pilihan mute dan status hadiah disimpan di perangkat.
 
@@ -24,6 +32,7 @@ python -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Buka [editor lokal](http://127.0.0.1:8080/). Untuk menguji kartu contoh tanpa formulir, buka [kartu Nadia](http://127.0.0.1:8080/?to=Nadia).
 
+- `vendor/qrcode-generator.min.js` adalah qrcode-generator 2.0.4 (MIT), diperkecil dengan Terser dan disertakan dalam HTML. Situs tidak menghubungi layanan QR eksternal.
 - `creator.js` menangani formulir, pratinjau, validasi dan tautan kartu.
 - `index.html` dan `styles.css` memuat antarmuka editor serta kartu.
 - `scene.js` dan `santa-art.js` menggambar pohon, Santa, lampu dan salju.
@@ -43,6 +52,8 @@ python -m playwright install webkit
 python test_regression.py
 python test_resilience.py
 python test_shared_link.py
+python test_popup_motion.py
+python test_public.py
 ```
 
 Tes tautan membuka kartu di tab baru, menguji kondisi tanpa data sensor, dan menyimulasikan tab tersembunyi saat animasi amplop berjalan. Tes regresi memeriksa Chrome dan WebKit saat layar diputar, surat panjang digulir, serta hadiah dan rasi dibuka. Pemeriksaan audio memakai Chrome. Tes ketahanan memeriksa akses keyboard, pembatasan browser dan pemulihan setelah kegagalan ekspor PNG. Tambahkan `--live` pada perintah tes regresi untuk memeriksa situs yang sudah terbit.

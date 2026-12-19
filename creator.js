@@ -11,24 +11,32 @@
   const sample = new URLSearchParams(location.search).get('to')?.trim().slice(0, 60);
 
   // A fragment stays in the browser. Base64url transports UTF-8, it is not encryption.
-  function makeLink({recipient, message, sender}) {
-    const json = JSON.stringify([recipient, message, sender]);
-    const bytes = new TextEncoder().encode(json);
-    const payload = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    return publicBase + '#k1.' + payload;
+  function pack(data) {
+    const bytes = new TextEncoder().encode(JSON.stringify(data));
+    return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
-  function readCard(hash) {
-    if (!hash) return sample ? {recipient: sample, message: 'Semoga Natalmu hangat dan penuh tawa.', sender: ''} : null;
-    if (hash.length > 34000 || !/^#k1\.[A-Za-z0-9_-]+$/.test(hash)) return null;
+  function unpack(hash, type, size) {
+    if (hash.length > 34000 || !hash.startsWith('#' + type + '.') || !/^[A-Za-z0-9_-]+$/.test(hash.slice(4))) return null;
     try {
       const bytes = Uint8Array.from(atob(hash.slice(4).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
       const data = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
-      if (!Array.isArray(data) || data.length !== 3 || data.some(v => typeof v !== 'string')) return null;
-      const [recipient, message, sender] = data;
-      if (!hasContent(recipient) || !hasContent(message) || recipient.length > 60 || sender.length > 60 ||
-          message.length > 4000 || /[\r\n]/.test(recipient + sender)) return null;
-      return {recipient, message, sender};
+      return Array.isArray(data) && data.length === size && data.every(v => typeof v === 'string') ? data : null;
     } catch { return null; }
+  }
+  const validName = name => name.length <= 60 && !/[\r\n]/.test(name);
+  function makeLink({recipient, message, sender, wish}) {
+    const fields = [recipient, message, sender];
+    if (wish) fields.push(wish);
+    return publicBase + (wish ? '#k2.' : '#k1.') + pack(fields);
+  }
+  function readCard(hash) {
+    if (!hash) return sample ? {recipient: sample, message: 'Semoga Natalmu hangat dan penuh tawa.', sender: ''} : null;
+    const data = unpack(hash, 'k1', 3) || unpack(hash, 'k2', 4);
+    if (!data) return null;
+    const [recipient, message, sender, wish = ''] = data;
+    if (!validName(recipient) || !validName(sender) || !hasContent(recipient) || !hasContent(message) ||
+        message.length > 4000 || wish.length > 80 || /[\r\n]/.test(wish)) return null;
+    return {recipient, message, sender, wish};
   }
   function showName(name) {
     byId('recipient-preview').textContent = name;
@@ -50,6 +58,15 @@
   if (!window.writing) {
     // Lay out the real name before the scene measures its flight path.
     window.renderLetter(window.christmasLetter);
+    const {recipient, sender, wish} = window.christmasLetter;
+    if (wish && hasContent(wish)) {
+      byId('hidden-wish').textContent = wish;
+      byId('hidden-wish').dir = 'auto';
+    }
+    if (hasContent(sender)) {
+      byId('reply').href = base + '#r1.' + pack([sender, recipient]);
+      byId('reply').hidden = false;
+    }
     return;
   }
 
@@ -59,18 +76,151 @@
   cover.querySelector('.greeting').prepend(byId('enable-animation'), byId('sound-toggle'));
   cover.querySelector('#greeting-title').setAttribute('aria-hidden', 'true');
   cover.after(byId('stationery').content);
-  byId('invalid-card').hidden = !location.hash;
+  const reply = unpack(location.hash, 'r1', 2)?.filter(v => validName(v) && hasContent(v));
+  const replying = reply?.length === 2;
+  byId('invalid-card').hidden = !location.hash || replying;
+  if (replying) {
+    byId('write-title').textContent = 'Balas kartu';
+    byId('to').value = reply[0];
+    byId('from').value = reply[1];
+    byId('studio').querySelector('.intro').textContent = 'Buat tautan lalu kirim sendiri.';
+  }
+  const star = byId('star-note');
   const form = byId('compose');
   const to = byId('to'), message = byId('message'), from = byId('from');
   const preview = byId('letter-dialog'), share = byId('sharing');
   const url = byId('share-url'), note = byId('share-note');
+  const qrPanel = byId('qr-panel'), download = byId('save-qr'), qrHelp = byId('qr-help');
+  qrPanel.hidden = !publicBase.startsWith('https://');
+  qrPanel.addEventListener('toggle', () => {
+    if (!qrPanel.open || download.hasAttribute('href')) return;
+    // Very dense codes are difficult to scan on paper and small screens.
+    if (url.value.length > 1000) {
+      qrHelp.textContent = 'Surat terlalu panjang untuk kode QR yang mudah dipindai. Salin tautannya atau persingkat surat.';
+      return;
+    }
+    try {
+      const code = window.qrcode(0, 'M');
+      code.addData(url.value);
+      code.make();
+      const count = code.getModuleCount();
+      const cell = Math.ceil(1000 / (count + 8));
+      const canvas = byId('qr');
+      canvas.width = canvas.height = (count + 8) * cell;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#12362d';
+      for (let row = 0; row < count; row++) {
+        for (let col = 0; col < count; col++) {
+          if (code.isDark(row, col)) ctx.fillRect((col + 4) * cell, (row + 4) * cell, cell, cell);
+        }
+      }
+      download.href = canvas.toDataURL('image/png');
+      download.hidden = false;
+      qrHelp.textContent = 'Siapa pun yang memindai kode ini bisa membaca suratmu. Coba pindai sebelum dicetak.';
+      qrPanel.scrollIntoView({block:'nearest'});
+    } catch {
+      qrHelp.textContent = 'Kode QR belum bisa dibuat. Kamu tetap bisa menyalin tautannya.';
+    }
+  });
   function syncForm() {
+    byId('star-count').textContent = star.value.length + ' / 80';
+    byId('use-example').textContent = hasContent(message.value) ? 'Tambahkan di akhir surat' : 'Pakai ucapan';
+    byId('idea-note').textContent = '';
     showName(hasContent(to.value) ? to.value.trim() : fallback);
     byId('count').textContent = message.value.length + ' / 4000';
     to.setCustomValidity(hasContent(to.value) ? '' : 'Tulis nama penerima dulu.');
     message.setCustomValidity(hasContent(message.value) ? '' : 'Tulis isi surat dulu.');
   }
-  form.addEventListener('input', syncForm);
+  const examples = [
+    'Terima kasih sudah mau dengar ceritaku yang itu-itu lagi. Natal ini, semoga giliran kamu yang dimanjakan. Kapan kita makan bareng lagi?',
+    'Yang paling kurindukan saat Natal itu suara kalian ngobrol di meja makan. Terima kasih sudah selalu menyediakan tempat untukku pulang.',
+    'Momen favoritku tahun ini justru yang sederhana, jalan pulang berdua sambil bingung mau makan apa. Selamat Natal, sayang.',
+    'Terima kasih sudah ikut turun tangan saat pekerjaanku menumpuk. Semoga libur Natalmu tenang dan cukup panjang untuk menikmati pagi tanpa alarm.',
+    'Natal ini kita berjauhan. Kalau nanti dengar lagu Natal favorit kita, ingat aku ikut nyanyi dari sini, ya.',
+    'I wish we could share a table this Christmas. Until then, save me a story from today. I’ll be saving one for you, too.'
+  ];
+  const ideas = byId('ideas'), audience = byId('audience'), example = byId('example');
+  const showIdeas = open => {
+    ideas.hidden = !open;
+    byId('ideas-toggle').setAttribute('aria-expanded', String(open));
+  };
+  byId('ideas-toggle').onclick = () => showIdeas(ideas.hidden);
+  function updateExample() {
+    const index = audience.selectedIndex;
+    example.textContent = examples[index];
+    example.lang = index === 5 ? 'en' : 'id';
+    byId('idea-note').textContent = '';
+  }
+  audience.onchange = updateExample;
+  updateExample();
+  byId('use-example').onclick = () => {
+    const combined = (hasContent(message.value) ? message.value + '\n\n' : '') + example.textContent;
+    if (combined.length > message.maxLength) {
+      byId('idea-note').textContent = 'Ruang tersisa tidak cukup. Persingkat dulu isi suratmu.';
+      return;
+    }
+    message.value = combined;
+    showIdeas(false);
+    message.dispatchEvent(new Event('input', {bubbles:true}));
+    message.focus();
+    message.setSelectionRange(combined.length, combined.length);
+    message.scrollTop = message.scrollHeight;
+  };
+
+  // The history entry holds only an ID. A fresh editor never loads another letter.
+  const fields = [to, message, from, star];
+  const draftKey = 'christmas-card-draft';
+  const draftId = history.state?.draftId || String(performance.timeOrigin);
+  const saved = byId('draft-status'), erase = byId('erase-draft');
+  let removed = null;
+  function fillDraft(values) {
+    fields.forEach((input, i) => { input.value = values[i]; });
+    byId('surprise').open = Boolean(star.value);
+    syncForm();
+  }
+  function saveDraft() {
+    const values = fields.map(input => input.value);
+    const empty = values.every(value => !value);
+    byId('draft-bar').hidden = empty && !removed;
+    erase.textContent = removed ? 'Urungkan' : 'Hapus draf';
+    try {
+      if (!history.state?.draftId) history.replaceState({...history.state, draftId}, '');
+      if (empty) sessionStorage.removeItem(draftKey);
+      else sessionStorage.setItem(draftKey, JSON.stringify({draftId, values}));
+      saved.textContent = empty ? 'Draf dihapus.' : 'Draf tersimpan di tab ini.';
+    } catch {
+      saved.textContent = empty ? 'Isian dikosongkan.' : 'Draf tidak tersimpan.';
+    }
+  }
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey));
+    if (draft && draft.draftId === history.state?.draftId && Array.isArray(draft.values) &&
+        draft.values.length === fields.length && draft.values.every((v,i) =>
+          typeof v === 'string' && v.length <= fields[i].maxLength)) {
+      fillDraft(draft.values);
+      saveDraft();
+      saved.textContent = 'Draf dipulihkan.';
+    }
+  } catch { /* Private tabs may not allow storage. */ }
+  erase.onclick = () => {
+    if (removed) {
+      fillDraft(removed);
+      removed = null;
+    } else {
+      removed = fields.map(input => input.value);
+      fillDraft(['','','','']);
+      showIdeas(false);
+    }
+    saveDraft();
+  };
+  form.addEventListener('input', event => {
+    if (!fields.includes(event.target)) return;
+    removed = null;
+    syncForm();
+    saveDraft();
+  });
   window.addEventListener('pageshow', syncForm);
   syncForm();
 
@@ -78,15 +228,22 @@
     event.preventDefault();
     syncForm();
     if (!form.reportValidity()) return;
-    const card = {recipient: to.value.trim(), message: message.value, sender: hasContent(from.value) ? from.value.trim() : ''};
+    const card = {recipient: to.value.trim(), message: message.value, sender: hasContent(from.value) ? from.value.trim() : '',
+      wish: hasContent(star.value) ? star.value.trim() : ''};
     document.dispatchEvent(new CustomEvent('scene-reading', {detail:{active:true}}));
     if (event.submitter?.value !== 'create') {
       window.renderLetter(card);
+      byId('star-preview').hidden = !card.wish;
+      byId('star-text').textContent = card.wish;
       preview.showModal();
       preview.scrollTop = 0;
       return;
     }
     byId('ready-name').textContent = card.recipient;
+    qrPanel.open = false;
+    download.hidden = true;
+    download.removeAttribute('href');
+    qrHelp.textContent = '';
     url.value = makeLink(card);
     byId('open-card').href = url.value;
     note.textContent = '';
