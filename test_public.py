@@ -9,7 +9,7 @@ HTML = (Path(__file__).parent / 'dist/index.html').read_bytes()
 
 
 def check(browser, engine):
-    ctx = browser.new_context(is_mobile=True, has_touch=True, viewport={'width':320,'height':568},
+    ctx = browser.new_context(locale='id-ID', is_mobile=True, has_touch=True, viewport={'width':320,'height':568},
                               reduced_motion='reduce')
     ctx.set_default_timeout(6500)
     errors = []

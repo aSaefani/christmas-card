@@ -28,7 +28,7 @@ window.AudioContext = class extends NativeAudio {
 
 with sync_playwright() as p:
     browser = p.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=document-user-activation-required'])
-    context = browser.new_context()
+    context = browser.new_context(locale='id-ID')
     context.route('https://card.test/**', lambda route: route.fulfill(body=CARD, content_type='text/html'))
     context.add_init_script(AUDIO_PROBE)
     context.add_init_script("Object.defineProperty(navigator,'maxTouchPoints',{get:()=>0})")
@@ -98,7 +98,7 @@ with sync_playwright() as p:
     print('PASS: gift cards show a readable sparkling tree, snow globe, and Rudolph with a red nose at 320 px')
     print('PASS: desktop tree click opens letter; Enter does not trigger it or draw a border')
 
-    touch_pc = browser.new_context()
+    touch_pc = browser.new_context(locale='id-ID')
     touch_pc.route('https://card.test/**', lambda route: route.fulfill(body=CARD, content_type='text/html'))
     touch_pc.add_init_script("""Object.defineProperty(navigator,'maxTouchPoints',{get:()=>10});
     const nativeMatchMedia=window.matchMedia.bind(window);
@@ -112,7 +112,7 @@ with sync_playwright() as p:
     expect(touch_pc_page.locator('#letter-dialog')).to_be_visible()
     touch_pc.close()
     print('PASS: mixed-pointer touchscreen PC opens letter on click without a motion permission prompt')
-    mobile = browser.new_context(has_touch=True,viewport={'width':390,'height':844})
+    mobile = browser.new_context(locale='id-ID', has_touch=True,viewport={'width':390,'height':844})
     mobile.route('https://card.test/**', lambda route: route.fulfill(body=CARD, content_type='text/html'))
     granted = mobile.new_page()
     granted.add_init_script("DeviceMotionEvent.requestPermission = async () => 'granted'")
@@ -193,7 +193,7 @@ with sync_playwright() as p:
     assert not errors, errors
     browser.close()
     allowed = p.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=no-user-gesture-required'])
-    automatic = allowed.new_page(is_mobile=True, has_touch=True, viewport={'width':320,'height':568})
+    automatic = allowed.new_page(locale='id-ID', is_mobile=True, has_touch=True, viewport={'width':320,'height':568})
     automatic.route('https://card.test/**', lambda route: route.fulfill(body=CARD, content_type='text/html'))
     automatic.add_init_script(AUDIO_PROBE)
     automatic.goto(URL)

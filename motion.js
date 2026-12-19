@@ -10,7 +10,7 @@
     const reduce = system.matches && !optedIn;
     document.documentElement.classList.toggle('allow-motion', system.matches && optedIn);
     control.hidden = !system.matches;
-    control.textContent = reduce ? 'Aktifkan animasi' : 'Kurangi gerak';
+    window.cardLanguage.text(control, reduce ? 'Aktifkan animasi' : 'Kurangi gerak');
     if (motion.matches === reduce) return;
     motion.matches = reduce;
     motion.dispatchEvent(new Event('change'));

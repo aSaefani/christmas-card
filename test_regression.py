@@ -8,7 +8,7 @@ bundle = (Path(__file__).resolve().parent / 'dist/index.html').read_bytes()
 errors = []
 
 def run(browser, engine):
-    ctx = browser.new_context(is_mobile=True, has_touch=True, viewport={'width':320,'height':568})
+    ctx = browser.new_context(locale='id-ID', is_mobile=True, has_touch=True, viewport={'width':320,'height':568})
     if BASE == 'https://card.test/':
         ctx.route(BASE+'**', lambda r:r.fulfill(body=bundle,content_type='text/html'))
     ctx.set_default_timeout(5500)

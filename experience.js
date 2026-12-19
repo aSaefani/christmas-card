@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const ui = window.cardLanguage;
   if (window.writing) return;
   const compact = window.matchMedia('(max-width:700px), (pointer:coarse)');
   const reduced = window.cardMotion;
@@ -157,12 +158,12 @@
   const saveStars = document.getElementById('save-stars');
   const saveNote = document.getElementById('save-note');
   saveStars.addEventListener('click', async () => {
-    saveNote.textContent = '';
+    ui.text(saveNote, '');
     const card = document.createElement('canvas');
     card.width = 900; card.height = 1200;
     const ink = card.getContext('2d');
     if (!ink || !namePoints.length) {
-      saveNote.textContent = 'Gambar belum siap. Coba simpan lagi.';
+      ui.text(saveNote, 'Gambar belum siap. Coba simpan lagi.');
       return;
     }
     ink.fillStyle = '#080e19'; ink.fillRect(0, 0, 900, 1200);
@@ -183,9 +184,9 @@
     paintStars(ink, namePoints.length, 0, true); ink.restore();
     paintTree(ink, 450, 450);
     ink.fillStyle = '#eddbb9';
-    ink.font = '28px Georgia'; ink.fillText('25 Desember', 450, 1095);
+    ink.font = '28px Georgia'; ink.fillText(ui.t('25 Desember'), 450, 1095);
     const download = document.createElement('a');
-    download.download = 'Rasi-' + nameText.replace(/[^\p{L}\p{N}-]+/gu, '-') + '.png';
+    download.download = (document.documentElement.lang === 'en' ? 'Constellation-' : 'Rasi-') + nameText.replace(/[^\p{L}\p{N}-]+/gu, '-') + '.png';
     saveStars.disabled = true;
     try {
       const blob = await new Promise(resolve => card.toBlob(resolve, 'image/png'));
@@ -196,7 +197,7 @@
       document.body.append(download);
       download.click();
     } catch {
-      saveNote.textContent = 'Gambar belum tersimpan. Coba lagi.';
+      ui.text(saveNote, 'Gambar belum tersimpan. Coba lagi.');
     } finally {
       download.remove();
       saveStars.disabled = false;
@@ -298,26 +299,26 @@
     starTaps = 0;
     secret.hidden = true;
     wishHint.hidden = false;
-    wishHint.textContent = 'Ketuk bintang tiga kali untuk membaca pesan.';
+    ui.text(wishHint, 'Ketuk bintang tiga kali untuk membaca pesan.');
     wishStar.setAttribute('aria-expanded', 'false');
-    wishStar.setAttribute('aria-label', 'Ketuk tiga kali untuk membaca pesan rahasia');
+    ui.aria(wishStar, 'Ketuk tiga kali untuk membaca pesan rahasia');
     wishStar.textContent = '*';
   }
   wishStar.addEventListener('click', () => {
     if (!secret.hidden) return resetWish();
     starTaps++;
     wishStar.textContent = '*'.repeat(starTaps);
-    wishHint.textContent = starTaps === 1 ? 'Dua ketukan lagi.' : 'Satu ketukan lagi.';
+    ui.text(wishHint, starTaps === 1 ? 'Dua ketukan lagi.' : 'Satu ketukan lagi.');
     if (starTaps === 3) {
       wishHint.hidden = true;
       secret.hidden = false;
       wishStar.setAttribute('aria-expanded', 'true');
-      wishStar.setAttribute('aria-label', 'Tutup pesan rahasia');
+      ui.aria(wishStar, 'Tutup pesan rahasia');
     }
   });
   document.addEventListener('constellation-reveal', event => {
     resetWish();
-    saveNote.textContent = '';
+    ui.text(saveNote, '');
     nameText = String(event.detail.name).slice(0, 60);
     document.getElementById('constellation-name').textContent = nameText;
     constellation.hidden = false; nameVisible = true; revealTime = performance.now(); lastNameFrame = 0;

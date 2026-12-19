@@ -1,12 +1,13 @@
 (() => {
   'use strict';
+  const ui = window.cardLanguage;
 
   const $ = (id) => document.getElementById(id);
   const giftDialog = $('gift-dialog');
   const label = (button, text) => {
     if (!button) return;
     const target = button.querySelector('[data-label]');
-    (target || button).textContent = text;
+    ui.text(target || button, text);
   };
   let soundActive = false;
   let audioContext = null;
@@ -24,7 +25,7 @@
     const action = playing ? 'Bisukan' : muted ? 'Bunyikan' : 'Putar musik';
     for (const button of soundControls) {
       if (button.id === 'sound-toggle') {
-        button.setAttribute('aria-label', action);
+        ui.aria(button, action);
         if (muted || playing) button.setAttribute('aria-pressed', String(muted));
         else button.removeAttribute('aria-pressed');
         label(button, muted ? 'Dibisukan' : playing ? 'Suara aktif' : action);
@@ -209,7 +210,7 @@
   const letter = window.christmasLetter;
   const storageKey = 'sepucuk-gifts-' + stableKey(JSON.stringify(letter));
 
-  const status = (message) => { if ($('status-note')) $('status-note').textContent = message; };
+  const status = (message) => { if ($('status-note')) ui.text($('status-note'), message); };
 
   const letterDialog = $('letter-dialog');
   const revealDialog = $('reveal-dialog');
@@ -321,8 +322,8 @@
     resetMotionTracking();
     cooldownUntil = Math.max(cooldownUntil, performance.now() + 1200);
     if (returnFocus instanceof HTMLElement) returnFocus.focus({ preventScroll: true });
-    if (motionEnabled && !desktopTreeEnabled) $('tree-hint').textContent = 'Goyangkan HP lagi untuk baca ulang.';
-    else if (desktopTreeEnabled && hint) hint.textContent = isTouchDevice ? 'Ketuk pohon untuk baca ulang.' : 'Klik pohon lagi untuk baca ulang.';
+    if (motionEnabled && !desktopTreeEnabled) ui.text($('tree-hint'), 'Goyangkan HP lagi untuk baca ulang.');
+    else if (desktopTreeEnabled && hint) ui.text(hint, isTouchDevice ? 'Ketuk pohon untuk baca ulang.' : 'Klik pohon lagi untuk baca ulang.');
     status('');
     document.dispatchEvent(new CustomEvent('constellation-reveal', { detail: { name: letter.recipient } }));
   }
@@ -451,7 +452,7 @@
   } catch (_) { /* A private session can still track this visit. */ }
   function markOpened(button) {
     button.dataset.opened = 'true';
-    button.setAttribute('aria-label', button.getAttribute('aria-label') + '. Sudah dibuka');
+    ui.aria(button);
   }
   let celebrateOnClose = false;
   giftButtons.forEach(button => {
@@ -468,8 +469,8 @@
       giftFocus = button;
       renderGiftArt(gifts[kind].art, kind);
       giftDialog.dataset.giftKind = kind;
-      $('gift-title').textContent = gifts[kind].title;
-      $('gift-message').textContent = gifts[kind].message;
+      ui.text($('gift-title'), gifts[kind].title);
+      ui.text($('gift-message'), gifts[kind].message);
       giftDialog.showModal();
       giftDialog.scrollTop = 0;
       calmScene(true);
@@ -523,7 +524,7 @@
     if (!acceleration) return;
     if (!sawMotionData) {
       sawMotionData = true;
-      hint.textContent = hasReadLetter ? 'Goyangkan HP lagi untuk baca ulang.' : 'Goyangkan HP 3 kali untuk membuka surat.';
+      ui.text(hint, hasReadLetter ? 'Goyangkan HP lagi untuk baca ulang.' : 'Goyangkan HP 3 kali untuk membuka surat.');
       clearTimeout(motionDataTimer);
       status('');
     }
@@ -575,11 +576,11 @@
     if (desktopTreeEnabled) return;
     desktopTreeEnabled = true;
     const desktopPrompt = isTouchDevice && !isFineDesktop ? 'Ketuk pohon Natal untuk membuka suratmu.' : 'Klik pohon Natal untuk membuka suratmu.';
-    if (hint) hint.textContent = desktopPrompt;
+    if (hint) ui.text(hint, desktopPrompt);
     if (tree) {
       tree.setAttribute('role', 'button');
       tree.setAttribute('tabindex', '0');
-      tree.setAttribute('aria-label', desktopPrompt);
+      ui.aria(tree, desktopPrompt);
       tree.setAttribute('aria-keyshortcuts','Space');
       tree.addEventListener('click', openLetter);
     }
@@ -589,7 +590,7 @@
     status('');
     if (motionEnabled && !sawMotionData) {
       enableDesktopTree();
-      hint.textContent = 'Ketuk pohon untuk baca ulang.';
+      ui.text(hint, 'Ketuk pohon untuk baca ulang.');
     }
   });
   function watchForMotion() {
@@ -598,7 +599,7 @@
     motionDataTimer = setTimeout(() => {
       if (!document.hidden && !sawMotionData && constellation.hidden && revealState === 'idle') {
         enableDesktopTree();
-        hint.textContent = 'Ketuk pohon untuk membuka surat.';
+        ui.text(hint, 'Ketuk pohon untuk membuka surat.');
       }
     }, 4000);
   }
@@ -606,9 +607,9 @@
     motionEnabled = true;
     resetMotionTracking();
     window.addEventListener('devicemotion', handleMotion, { passive: true });
-    hint.textContent = 'Goyangkan HP 3 kali untuk membuka surat.';
+    ui.text(hint, 'Goyangkan HP 3 kali untuk membuka surat.');
     tree.setAttribute('role', 'img');
-    tree.setAttribute('aria-label', 'Pohon Natal berhias lampu dan ornamen');
+    ui.aria(tree, 'Pohon Natal berhias lampu dan ornamen');
     tree.removeAttribute('tabindex');
     tree.removeAttribute('aria-keyshortcuts');
     tree.removeEventListener('click', requestMotion);
@@ -624,10 +625,10 @@
     } catch {
       if (event) status('Izin sensor belum tersedia. Ketuk pohon untuk mencoba lagi.');
     } finally { requestingMotion = false; }
-    hint.textContent = 'Ketuk pohon sekali untuk mengizinkan sensor gerak.';
+    ui.text(hint, 'Ketuk pohon sekali untuk mengizinkan sensor gerak.');
     tree.setAttribute('role', 'button');
     tree.setAttribute('tabindex', '0');
-    tree.setAttribute('aria-label', hint.textContent);
+    ui.aria(tree, 'Ketuk pohon sekali untuk mengizinkan sensor gerak.');
     tree.setAttribute('aria-keyshortcuts','Space');
     tree.addEventListener('click', requestMotion);
   }

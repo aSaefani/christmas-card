@@ -43,7 +43,7 @@ class Audio extends EventTarget {
   async suspend() { this.state = 'suspended'; }
 }
 const reduced = process.argv.includes('--reduced');
-const window = { christmasLetter: { recipient: 'Nadia', message: 'Hai', sender: '' }, renderLetter() {}, matchMedia: () => ({ matches: reduced, addEventListener() {} }), AudioContext: Audio };
+const window = { cardLanguage: { text(el,value) { el.textContent = value; }, aria() {} }, christmasLetter: { recipient: 'Nadia', message: 'Hai', sender: '' }, renderLetter() {}, matchMedia: () => ({ matches: reduced, addEventListener() {} }), AudioContext: Audio };
 const sandbox = { window, document, HTMLElement: Element, URLSearchParams, location: { search: '?to=Nadia', pathname: '/index.html' }, localStorage: { getItem: () => null }, AbortController, DOMException, performance, Event, CustomEvent, setTimeout, clearTimeout, setInterval: (...args) => { const timer = setInterval(...args); timer.unref(); return timer; }, clearInterval };
 vm.runInNewContext(fs.readFileSync('interactions.js', 'utf8'), sandbox);
 const wait = duration => new Promise(resolve => setTimeout(resolve, duration));

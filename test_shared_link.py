@@ -23,7 +23,7 @@ def check_geometry(page, width, height):
 
 
 def check(browser, engine):
-    ctx = browser.new_context(viewport={'width':390,'height':844}, is_mobile=True,
+    ctx = browser.new_context(locale='id-ID', viewport={'width':390,'height':844}, is_mobile=True,
                               has_touch=True, reduced_motion='no-preference')
     ctx.set_default_timeout(6000)
     if not LIVE:

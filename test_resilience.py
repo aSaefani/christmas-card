@@ -18,7 +18,7 @@ def check_bar(page, dialog, button):
 
 
 def check(browser, engine):
-    ctx=browser.new_context(viewport={'width':568,'height':320}, reduced_motion='reduce')
+    ctx=browser.new_context(locale='id-ID', viewport={'width':568,'height':320}, reduced_motion='reduce')
     ctx.set_default_timeout(4000)
     if not LIVE:
         ctx.route(HOME+'**',lambda route: route.fulfill(body=HTML,content_type='text/html'))

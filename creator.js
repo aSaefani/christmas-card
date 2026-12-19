@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const ui = window.cardLanguage;
   const byId = id => document.getElementById(id);
   const baseUrl = new URL(location.href);
   baseUrl.hash = '';
@@ -58,6 +59,7 @@
   if (!window.writing) {
     // Lay out the real name before the scene measures its flight path.
     window.renderLetter(window.christmasLetter);
+    if (!location.hash) ui.text(byId('letter-message'), window.christmasLetter.message);
     const {recipient, sender, wish} = window.christmasLetter;
     if (wish && hasContent(wish)) {
       byId('hidden-wish').textContent = wish;
@@ -73,17 +75,17 @@
   document.body.classList.add('writing');
   const cover = byId('main');
   cover.querySelector('.christmas-scene').inert = true;
-  cover.querySelector('.greeting').prepend(byId('enable-animation'), byId('sound-toggle'));
+  cover.prepend(document.querySelector('.site-header'));
   cover.querySelector('#greeting-title').setAttribute('aria-hidden', 'true');
   cover.after(byId('stationery').content);
   const reply = unpack(location.hash, 'r1', 2)?.filter(v => validName(v) && hasContent(v));
   const replying = reply?.length === 2;
   byId('invalid-card').hidden = !location.hash || replying;
   if (replying) {
-    byId('write-title').textContent = 'Balas kartu';
+    ui.text(byId('write-title'), 'Balas kartu');
     byId('to').value = reply[0];
     byId('from').value = reply[1];
-    byId('studio').querySelector('.intro').textContent = 'Buat tautan lalu kirim sendiri.';
+    ui.text(byId('studio').querySelector('.intro'), 'Buat tautan lalu kirim sendiri.');
   }
   const star = byId('star-note');
   const form = byId('compose');
@@ -96,7 +98,7 @@
     if (!qrPanel.open || download.hasAttribute('href')) return;
     // Very dense codes are difficult to scan on paper and small screens.
     if (url.value.length > 1000) {
-      qrHelp.textContent = 'Surat terlalu panjang untuk kode QR yang mudah dipindai. Salin tautannya atau persingkat surat.';
+      ui.text(qrHelp, 'Surat terlalu panjang untuk kode QR yang mudah dipindai. Salin tautannya atau persingkat surat.');
       return;
     }
     try {
@@ -118,21 +120,29 @@
       }
       download.href = canvas.toDataURL('image/png');
       download.hidden = false;
-      qrHelp.textContent = 'Siapa pun yang memindai kode ini bisa membaca suratmu. Coba pindai sebelum dicetak.';
+      ui.text(qrHelp, 'Siapa pun yang memindai kode ini bisa membaca suratmu. Coba pindai sebelum dicetak.');
       qrPanel.scrollIntoView({block:'nearest'});
     } catch {
-      qrHelp.textContent = 'Kode QR belum bisa dibuat. Kamu tetap bisa menyalin tautannya.';
+      ui.text(qrHelp, 'Kode QR belum bisa dibuat. Kamu tetap bisa menyalin tautannya.');
     }
   });
   function syncForm() {
     byId('star-count').textContent = star.value.length + ' / 80';
-    byId('use-example').textContent = hasContent(message.value) ? 'Tambahkan di akhir surat' : 'Pakai ucapan';
-    byId('idea-note').textContent = '';
-    showName(hasContent(to.value) ? to.value.trim() : fallback);
+    ui.text(byId('use-example'), hasContent(message.value) ? 'Tambahkan di akhir surat' : 'Pakai ucapan');
+    ui.text(byId('idea-note'), '');
+    showName(hasContent(to.value) ? to.value.trim() : ui.t(fallback));
     byId('count').textContent = message.value.length + ' / 4000';
-    to.setCustomValidity(hasContent(to.value) ? '' : 'Tulis nama penerima dulu.');
-    message.setCustomValidity(hasContent(message.value) ? '' : 'Tulis isi surat dulu.');
+    to.setCustomValidity(hasContent(to.value) ? '' : ui.t('Tulis nama penerima dulu.'));
+    message.setCustomValidity(hasContent(message.value) ? '' : ui.t('Tulis isi surat dulu.'));
   }
+  const examplesEn = [
+    'Thanks for listening to my stories, even the ones I’ve told you a hundred times. This Christmas, I’m wishing you a little spoiling of your own. Dinner soon?',
+    'What I miss most at Christmas is the sound of everyone talking around the table. Thank you for always saving me a seat.',
+    'My favorite moments this year were the walks home with you, trying to decide what to have for dinner. Merry Christmas, my love.',
+    'Thank you for jumping in when work piled up. I hope your Christmas break comes with a few slow mornings and no alarms.',
+    'We’re miles apart this Christmas, but when you hear our favorite song, picture me singing along from here.',
+    'Merry Christmas! I’m so glad you’re in my life.'
+  ];
   const examples = [
     'Terima kasih sudah mau dengar ceritaku yang itu-itu lagi. Natal ini, semoga giliran kamu yang dimanjakan. Kapan kita makan bareng lagi?',
     'Yang paling kurindukan saat Natal itu suara kalian ngobrol di meja makan. Terima kasih sudah selalu menyediakan tempat untukku pulang.',
@@ -149,16 +159,26 @@
   byId('ideas-toggle').onclick = () => showIdeas(ideas.hidden);
   function updateExample() {
     const index = audience.selectedIndex;
-    example.textContent = examples[index];
-    example.lang = index === 5 ? 'en' : 'id';
-    byId('idea-note').textContent = '';
+    const english = document.documentElement.lang === 'en';
+    example.textContent = (english ? examplesEn : examples)[index];
+    example.lang = english || index === 5 ? 'en' : 'id';
+    ui.text(byId('idea-note'), '');
   }
+  document.addEventListener('card-language', () => {
+    updateExample();
+    syncForm();
+    localizeDownload();
+  });
+  function localizeDownload() {
+    download.download = document.documentElement.lang === 'en' ? 'christmas-card.png' : 'kartu-natal.png';
+  }
+  localizeDownload();
   audience.onchange = updateExample;
   updateExample();
   byId('use-example').onclick = () => {
     const combined = (hasContent(message.value) ? message.value + '\n\n' : '') + example.textContent;
     if (combined.length > message.maxLength) {
-      byId('idea-note').textContent = 'Ruang tersisa tidak cukup. Persingkat dulu isi suratmu.';
+      ui.text(byId('idea-note'), 'Ruang tersisa tidak cukup. Persingkat dulu isi suratmu.');
       return;
     }
     message.value = combined;
@@ -184,14 +204,14 @@
     const values = fields.map(input => input.value);
     const empty = values.every(value => !value);
     byId('draft-bar').hidden = empty && !removed;
-    erase.textContent = removed ? 'Urungkan' : 'Hapus draf';
+    ui.text(erase, removed ? 'Urungkan' : 'Hapus draf');
     try {
       if (!history.state?.draftId) history.replaceState({...history.state, draftId}, '');
       if (empty) sessionStorage.removeItem(draftKey);
       else sessionStorage.setItem(draftKey, JSON.stringify({draftId, values}));
-      saved.textContent = empty ? 'Draf dihapus.' : 'Draf tersimpan di tab ini.';
+      ui.text(saved, empty ? 'Draf dihapus.' : 'Draf tersimpan di tab ini.');
     } catch {
-      saved.textContent = empty ? 'Isian dikosongkan.' : 'Draf tidak tersimpan.';
+      ui.text(saved, empty ? 'Isian dikosongkan.' : 'Draf tidak tersimpan.');
     }
   }
   try {
@@ -201,7 +221,7 @@
           typeof v === 'string' && v.length <= fields[i].maxLength)) {
       fillDraft(draft.values);
       saveDraft();
-      saved.textContent = 'Draf dipulihkan.';
+      ui.text(saved, 'Draf dipulihkan.');
     }
   } catch { /* Private tabs may not allow storage. */ }
   erase.onclick = () => {
@@ -243,14 +263,14 @@
     qrPanel.open = false;
     download.hidden = true;
     download.removeAttribute('href');
-    qrHelp.textContent = '';
+    ui.text(qrHelp, '');
     url.value = makeLink(card);
     byId('open-card').href = url.value;
-    note.textContent = '';
-    byId('share-help').textContent = publicBase.startsWith('file:') ?
+    ui.text(note, '');
+    ui.text(byId('share-help'), publicBase.startsWith('file:') ?
       'Tautan lokal ini hanya bisa dibuka di perangkat ini. Gunakan situs online untuk mengirim kartu.' :
       url.value.length > 2000 ? 'Tautan panjang. Pastikan aplikasi pesan tidak memotongnya saat dikirim.' :
-      'Kirim tautan ini ke penerima. Kalau surat diubah, buat tautan baru.';
+      'Kirim tautan ini ke penerima. Kalau surat diubah, buat tautan baru.');
     share.showModal();
     share.scrollTop = 0;
   });
@@ -265,11 +285,11 @@
   byId('copy-url').onclick = async () => {
     try {
       await navigator.clipboard.writeText(url.value);
-      note.textContent = 'Tautan disalin. Siap dikirim!';
+      ui.text(note, 'Tautan disalin. Siap dikirim!');
     } catch {
       url.focus();
       url.select();
-      note.textContent = 'Pilih Salin pada teks yang ditandai.';
+      ui.text(note, 'Pilih Salin pada teks yang ditandai.');
     }
   };
   const native = byId('native-share');
@@ -278,7 +298,7 @@
     try {
       await navigator.share({title: 'christmas-card', url:url.value});
     } catch (error) {
-      if (error.name !== 'AbortError') note.textContent = 'Gunakan Salin tautan untuk mengirim kartu ini.';
+      if (error.name !== 'AbortError') ui.text(note, 'Gunakan Salin tautan untuk mengirim kartu ini.');
     }
   };
 })();

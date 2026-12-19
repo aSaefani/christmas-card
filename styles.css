@@ -456,7 +456,7 @@ dialog{max-height:calc(100svh - 32px - env(safe-area-inset-top,0px) - env(safe-a
 #recipient-preview,#letter-recipient,#letter-sender{unicode-bidi:isolate}
 .letter-message{unicode-bidi:plaintext}
 .writing .page-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(406px,505px);max-width:1220px;gap:4vw;align-items:center;justify-content:center;padding:42px 5vw;overflow:clip}
-.writing :is(.site-header,.flight-layer,.scene-caption,.invitation,.hanging-star){display:none}
+.writing :is(.card-date,.flight-layer,.scene-caption,.invitation,.hanging-star,.dateline){display:none}
 .writing #main{min-width:0;align-self:center}
 .writing .greeting{margin:0}
 .writing .greeting h1{font-size:clamp(39px,4.25vw,58px);letter-spacing:-1.5px}
@@ -618,8 +618,33 @@ html:has(dialog[open]){overflow:hidden}
 .show-constellation + .invitation #read-direct{visibility:hidden;pointer-events:none}
 .show-constellation + .invitation .status-note{display:none}
 .reading-letter .christmas-scene *{animation-play-state:paused!important}
-.writing .sound-toggle:not([hidden]) ~ .dateline{display:none}
-.writing .sound-toggle{margin:0 auto 14px}
+.language{display:flex;align-items:center;flex:none;gap:0;color:#a7acb2;font:12px var(--mono)}
+.language button{padding:0;min-width:36px;min-height:44px;font:600 13px var(--mono);background:none;border:none;color:#c7d1db}
+.language button[aria-pressed="true"]{color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.language button:hover{color:white}
+.language button:focus-visible{outline-offset:-2px}
+.site-header .card-date{margin-right:auto}
+.writing #main .site-header{grid-column:1/-1;justify-content:center;height:auto;min-height:44px;margin:0 0 14px;gap:16px}
+.writing #main .sound-toggle,.writing #main #enable-animation{margin:0}
+.writing #main .dateline{display:none}
+@media(max-width:920px){
+  .writing #main .site-header{justify-content:space-between;gap:6px;margin:0 0 5px;padding:0 3%}
+  .writing .language{margin-left:auto}
+}
+@media(max-width:480px){
+  .site-header{gap:5px}
+  .language button{min-width:32px}
+  .wordmark-star{display:none}
+  .site-header:has(#enable-animation:not([hidden])) .sound-toggle{min-width:0;font:12px system-ui,sans-serif}
+  .site-header:has(#enable-animation:not([hidden])) .sound-toggle::before{display:none}
+}
+@media(max-width:370px){
+  .site-header:has(#enable-animation:not([hidden])) #new-letter{font:12px system-ui,sans-serif;white-space:nowrap}
+  .site-header:has(#enable-animation:not([hidden])) #sound-toggle{font-size:11px}
+  .language button{min-width:30px}
+}
+html[lang="en"] #compose .intro{max-width:76%}
+html[lang="en"] #write-title{max-width:78%}
 #return-to-tree:focus:not(:focus-visible){outline:none}
 @media(min-width:701px){
   .letter-paper{padding-top:0}

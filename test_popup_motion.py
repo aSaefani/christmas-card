@@ -22,7 +22,7 @@ def expect_motion(page):
 
 
 def check(browser, engine, stalled):
-    ctx = browser.new_context(viewport={'width':320,'height':568}, has_touch=True,
+    ctx = browser.new_context(locale='id-ID', viewport={'width':320,'height':568}, has_touch=True,
                               is_mobile=True, reduced_motion='reduce')
     errors = []
     ctx.on('page',lambda page:page.on('pageerror',lambda err:errors.append(str(err))))

@@ -17,7 +17,7 @@ def check_width(page):
 with sync_playwright() as driver:
     browser = driver.chromium.launch(channel='chrome',headless=True)
     def open_page(mobile, width):
-        ctx = browser.new_context(has_touch=mobile,is_mobile=mobile,
+        ctx = browser.new_context(locale='id-ID', has_touch=mobile,is_mobile=mobile,
             viewport={'width':width,'height':568 if mobile else 820},reduced_motion='reduce')
         if not live:
             ctx.route('https://card.test/**', lambda r:r.fulfill(body=BUNDLE,content_type='text/html'))

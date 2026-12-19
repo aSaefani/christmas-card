@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <noscript>Aktifkan JavaScript untuk membuat atau membaca kartu Natal.</noscript>
+  <noscript>Aktifkan JavaScript untuk membuat atau membaca kartu Natal. Enable JavaScript to create or read a Christmas card.</noscript>
   <template id="stationery">
     <section id="studio" aria-labelledby="write-title">
       <form id="compose">
@@ -114,6 +114,11 @@
       <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Putar musik" hidden>
         <span aria-hidden="true" data-label>Putar musik</span>
       </button>
+      <div class="language" role="group" aria-label="Bahasa">
+        <button type="button" data-language="id" lang="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia">ID</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-language="en" lang="en" aria-label="English" title="English">EN</button>
+      </div>
     </header>
 
     <main id="main">
@@ -132,7 +137,7 @@
           <div class="tree-halo" aria-hidden="true"></div>
           <canvas id="orbit-lights" aria-hidden="true"></canvas>
           <pre id="ascii-tree" role="img" aria-label="Pohon Natal berhias lampu dan ornamen"><span class="tree-art" aria-hidden="true"></span></pre>
-          <div class="gifts" aria-label="Tiga hadiah kecil, ketuk untuk menemukan kejutan">
+          <div class="gifts" role="group" aria-label="Tiga hadiah kecil, ketuk untuk menemukan kejutan">
             <button type="button" class="gift-button gift-red" data-gift="wish" aria-label="Buka hadiah merah: sebuah pesan"><pre class="gift" aria-hidden="true">  .-. .-.
   \  X  /
  .---'---.
@@ -242,6 +247,7 @@
     </div>
   </dialog>
 
+  <script src="language.js"></script>
   <script src="motion.js"></script>
   <script src="vendor/qrcode-generator.min.js"></script>
   <script src="creator.js"></script>

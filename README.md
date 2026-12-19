@@ -6,6 +6,12 @@ Tulis nama penerima dan isi surat. Nama pengirim boleh dikosongkan. Pilih **Prat
 
 Penerima bisa membuka surat dengan menggoyangkan ponsel tiga kali, memilih **Buka tanpa goyangan**, atau mengeklik pohon di komputer. Kartu juga memuat tiga hadiah ASCII, salju, musik, dan rasi nama yang bisa disimpan sebagai PNG. Tombol **Buat kartu** membuka formulir kosong.
 
+## Bahasa / Language
+
+Pilih **ID / EN** di bagian atas editor atau kartu. Bahasa awal mengikuti browser, dengan bahasa Inggris untuk browser selain bahasa Indonesia. Pilihan disimpan di perangkat jika diizinkan. Tautan tidak mengatur bahasa penerima. Nama dan pesan pribadi tetap sesuai tulisan pengirim.
+
+Choose **EN** at the top of the editor or the card to switch to English. The interface, writing suggestions, and gift messages change language. Personal letters stay in the language they were written in.
+
 ## Menulis dan membalas
 
 - Pilih **Ide ucapan** untuk melihat enam contoh. Contoh bisa diedit dan ditambahkan di akhir tulisan yang sudah ada.
@@ -54,6 +60,7 @@ python test_resilience.py
 python test_shared_link.py
 python test_popup_motion.py
 python test_public.py
+python test_language.py
 ```
 
 Tes tautan membuka kartu di tab baru, menguji kondisi tanpa data sensor, dan menyimulasikan tab tersembunyi saat animasi amplop berjalan. Tes regresi memeriksa Chrome dan WebKit saat layar diputar, surat panjang digulir, serta hadiah dan rasi dibuka. Pemeriksaan audio memakai Chrome. Tes ketahanan memeriksa akses keyboard, pembatasan browser dan pemulihan setelah kegagalan ekspor PNG. Tambahkan `--live` pada perintah tes regresi untuk memeriksa situs yang sudah terbit.
