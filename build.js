@@ -11,7 +11,7 @@ if (siteArgument) {
   html = html.replace('</head>', `  <meta property="og:url" content="${escapedSite}">\n  <link rel="canonical" href="${escapedSite}">\n</head>`);
 }
 html = html.replace('<link rel="stylesheet" href="styles.css">', () => `<style>${fs.readFileSync('styles.css', 'utf8')}</style>`);
-for (const file of ['creator.js', 'santa-art.js', 'scene.js', 'experience.js', 'interactions.js']) {
+for (const file of ['motion.js', 'creator.js', 'santa-art.js', 'scene.js', 'experience.js', 'interactions.js']) {
   html = html.replace(`<script src="${file}"></script>`, () => `<script>${fs.readFileSync(file, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>`);
 }
 fs.mkdirSync('dist', { recursive: true });

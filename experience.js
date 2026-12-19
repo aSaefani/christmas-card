@@ -2,7 +2,7 @@
   'use strict';
   if (window.writing) return;
   const compact = window.matchMedia('(max-width:700px), (pointer:coarse)');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = window.cardMotion;
   const scene = document.querySelector('.christmas-scene');
   const globe = document.getElementById('gift-dialog');
   const dust = document.getElementById('stardust');
@@ -257,10 +257,10 @@
     }
     if (nameVisible) drawName(now);
     const drawingName = !constellation.hidden && nameVisible && (!compact.matches || lastNameFrame < revealTime + 1700);
-    if (!reduced.matches && (particles.length || moving || drawingName)) frame = requestAnimationFrame(tick);
+    if (!reduced.matches && (particles.length || moving || drawingName)) frame = reduced.request(tick);
     else previous = 0;
   }
-  function wake() { if (!frame && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick); }
+  function wake() { if (!frame && !document.hidden && !reduced.matches) frame = reduced.request(tick); }
   compact.addEventListener('change', () => {
     if (!compact.matches) return;
     targetX = targetY = 0;
@@ -346,6 +346,7 @@
   });
   reduced.addEventListener('change', () => {
     if (reduced.matches) {
+      reduced.cancel(frame); frame = 0; previous = 0;
       targetX = tiltX = targetY = tiltY = 0; particles = [];
       scene.style.setProperty('--tilt-x', '0px'); scene.style.setProperty('--tilt-y', '0px');
       document.dispatchEvent(new CustomEvent('scene-parallax', { detail: { x: 0, y: 0 } }));
@@ -356,7 +357,7 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (!constellation.hidden && hiddenAt === null) hiddenAt = performance.now();
-      cancelAnimationFrame(frame); frame = 0; previous = 0;
+      reduced.cancel(frame); frame = 0; previous = 0;
     } else {
       if (hiddenAt !== null) revealTime += performance.now() - hiddenAt;
       hiddenAt = null;

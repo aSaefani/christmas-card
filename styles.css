@@ -53,6 +53,23 @@ body::before{
 }
 .sound-toggle[aria-pressed="true"]{color:#e1e9f0;border-color:#a8b0bc80}
 .sound-toggle:hover{border-color:var(--gold)}
+#enable-animation{
+  background:none;border:0;padding:0 4px;min-height:44px;color:var(--gold);
+  font:600 12px system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;
+  touch-action:manipulation
+}
+.writing #enable-animation:not([hidden]){margin-right:12px}
+.writing #enable-animation:not([hidden]) ~ .dateline{display:none}
+@media(max-width:700px){
+  .site-header:has(#enable-animation:not([hidden])){gap:4px}
+}
+@media(max-width:390px){
+  .site-header:has(#enable-animation:not([hidden])) .wordmark-star{display:none}
+  #enable-animation{font-size:11px;padding:0 2px}
+  #enable-animation:not([hidden]) + #sound-toggle{min-width:0;font:11px system-ui,sans-serif}
+  #enable-animation:not([hidden]) + #sound-toggle::before{display:none}
+  .writing #enable-animation:not([hidden]){margin-right:6px}
+}
 .scene-controls{display:flex;gap:22px}
 .quiet-button{background:none;border:0;padding:10px 2px;color:var(--muted);font-size:11px;display:flex;gap:8px;align-items:center;min-height:44px}
 .quiet-button>span:first-child{font-size:20px;color:var(--gold)}
@@ -149,7 +166,7 @@ body[data-reveal="letter"] .letter-dialog[open] .letter-paper{animation:paper-se
 .letter-bottom{display:flex;justify-content:space-between;border-top:1px solid #8d8c6b4a;padding-top:15px;color:#76775e;font-size:9px}
 @keyframes twinkle{0%,100%{opacity:.7}50%{opacity:1}}
 @keyframes letter-arrival{from{opacity:0;transform:translateY(28px) rotate(-2deg) scale(.97)}to{opacity:1;transform:none}}
-.paused *,.scene-idle *{animation-play-state:paused!important}
+.scene-idle *{animation-play-state:paused!important}
 @media(min-height:1000px) and (min-width:701px){.greeting{margin-top:26px}.christmas-scene{margin-top:16px}.invitation{margin-top:26px}.site-footer{padding-bottom:30px}}
 @media(min-width:1500px){.page-shell{max-width:1500px}}
 @media(max-width:900px){.page-shell{padding:0 28px}.planet{left:0}.planet-label{left:0}.sleigh{right:-1%;font-size:8px}.orbit-caption{left:0;font-size:8px}}
@@ -265,7 +282,7 @@ body[data-reveal="gathering"] .tree-halo{background:radial-gradient(ellipse,#86b
 }
 @keyframes light-on{from{opacity:.25}to{opacity:.9}}
 @keyframes gift-sparkle{0%,100%{opacity:.7;text-shadow:0 0 3px #f5d78c}50%{opacity:1;text-shadow:0 0 7px #fff0ad,0 0 15px #edbc64}}
-@media(prefers-reduced-motion:reduce){#gift-art :is(.gift-sparkle,.gift-bauble){animation:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){html:not(.allow-motion) #gift-art :is(.gift-sparkle,.gift-bauble){animation:none;opacity:1}}
 .gift-dialog h2{font:normal 30px/1.12 var(--serif);margin:0 0 15px;letter-spacing:-.5px}
 .gift-dialog p{font-size:12px;line-height:1.85;color:#bbc2c8;margin:0}
 .star-wish #ascii-tree .star-core{animation:wish-glow 1.5s ease-in-out}
@@ -352,7 +369,7 @@ dialog{max-height:calc(100svh - 32px - env(safe-area-inset-top,0px) - env(safe-a
 @media(max-width:700px){.christmas-scene{height:478px}.tree-hint{font-size:12px}.status-note{font-size:11px}.scene-dedication{font-size:10px}.gifts{gap:10px}}
 @media(max-width:380px){.christmas-scene{height:448px}.gifts{gap:8px}}
 @media(max-width:700px) and (max-height:800px){.site-header{height:62px}.greeting{margin-top:4px}.dateline{margin-bottom:12px}h1{font-size:clamp(44px,12vw,52px)}.invitation{margin-top:5px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){html:not(.allow-motion){scroll-behavior:auto}html:not(.allow-motion) *,html:not(.allow-motion) *::before,html:not(.allow-motion) *::after{animation:none!important;transition:none!important}}
 
 @media (max-width:700px){
   .page-shell{--mobile-tree-line:clamp(6.4px,1.13svh,9px)}

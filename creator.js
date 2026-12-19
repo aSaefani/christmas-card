@@ -56,7 +56,7 @@
   document.body.classList.add('writing');
   const cover = byId('main');
   cover.querySelector('.christmas-scene').inert = true;
-  cover.querySelector('.greeting').prepend(byId('sound-toggle'));
+  cover.querySelector('.greeting').prepend(byId('enable-animation'), byId('sound-toggle'));
   cover.querySelector('#greeting-title').setAttribute('aria-hidden', 'true');
   cover.after(byId('stationery').content);
   byId('invalid-card').hidden = !location.hash;

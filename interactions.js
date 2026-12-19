@@ -337,7 +337,7 @@
     });
   }
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduceMotion = window.cardMotion || window.matchMedia('(prefers-reduced-motion: reduce)');
   const gifts = {
     wish: {
       title: 'Tidak perlu kuat setiap waktu.',
@@ -496,18 +496,6 @@
       }));
     }
   });
-  let paused = reduceMotion.matches;
-  function setPaused(next) {
-    paused = next;
-    document.body.classList.toggle('paused', paused);
-    const control = $('motion-toggle');
-    control?.setAttribute('aria-pressed', String(paused));
-    label(control, paused ? 'Lanjutkan animasi' : 'Jeda animasi');
-    document.dispatchEvent(new CustomEvent('scene-motion', { detail: { paused } }));
-  }
-  setPaused(paused);
-  reduceMotion.addEventListener?.('change', (event) => setPaused(event.matches));
-
   let motionEnabled = false;
   let gravityEstimate = null;
   let previousSampleTime = null;

@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 URL = (Path(__file__).parent.resolve() / 'dist/sepucuk-natal.html').as_uri() + '?to=Nadia'
 with sync_playwright() as p:
     browser = p.chromium.launch(channel='chrome', headless=True)
-    page = browser.new_page(viewport={'width':390,'height':844})
+    page = browser.new_page(reduced_motion='no-preference', viewport={'width':390,'height':844})
     page.goto(URL)
     snapshot = 'document.querySelector("#santa-flight").toDataURL()'
     first = page.evaluate(snapshot)

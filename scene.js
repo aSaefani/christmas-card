@@ -291,7 +291,7 @@
   const skyContext = sky.getContext('2d');
   const snow = document.getElementById('snowfall');
   const flakes = snow.getContext('2d');
-  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const motionQuery = window.cardMotion;
   let paused = motionQuery.matches, w = 0, h = 0, snowflakes = [];
   let last = 0, elapsed = 0, frame = 0, paintedAt = -1;
   let parallax = { x: 0, y: 0 };
@@ -401,15 +401,14 @@
       drawSnow();
       paintedAt += Math.max(1, Math.floor((elapsed - paintedAt + .001) / step)) * step;
     }
-    frame = requestAnimationFrame(tick);
+    frame = motionQuery.request(tick);
   }
   function sync() {
-    if (frame) cancelAnimationFrame(frame);
+    if (frame) motionQuery.cancel(frame);
     frame = 0; last = 0;
     if (paused) flakes.clearRect(0, 0, w, h);
-    else if (!reading && !document.hidden) frame = requestAnimationFrame(tick);
+    else if (!reading && !document.hidden) frame = motionQuery.request(tick);
   }
-  document.addEventListener('scene-motion', event => { paused = event.detail.paused; sync(); });
   document.addEventListener('scene-parallax', event => {
     parallax = event.detail;
     tree.style.setProperty('--star-tilt', String(1 + Math.abs(parallax.x) * .35));
@@ -428,7 +427,7 @@
     document.body.classList.toggle('reading-letter', reading);
     sync();
   });
-  motionQuery.addEventListener('change', event => { paused = event.matches || document.body.classList.contains('paused'); sync(); });
+  motionQuery.addEventListener('change', () => { paused = motionQuery.matches; sync(); });
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('scene-idle', document.hidden);
     sync();
