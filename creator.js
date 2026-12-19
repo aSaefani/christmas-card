@@ -26,17 +26,22 @@
   }
   const validName = name => name.length <= 60 && !/[\r\n]/.test(name);
   function makeLink({recipient, message, sender, wish}) {
-    const fields = [recipient, message, sender];
-    if (wish) fields.push(wish);
-    return publicBase + (wish ? '#k2.' : '#k1.') + pack(fields);
+    // Freeze the editor choices at creation, including for QR and native share.
+    return publicBase + '#k3.' + pack([
+      recipient, message, sender, wish, document.documentElement.lang,
+      window.cardAudioMuted() ? 'muted' : 'music', window.cardMotion.setting
+    ]);
   }
   function readCard(hash) {
     if (!hash) return sample ? {recipient: sample, message: 'Semoga Natalmu hangat dan penuh tawa.', sender: ''} : null;
-    const data = unpack(hash, 'k1', 3) || unpack(hash, 'k2', 4);
+    const data = unpack(hash, 'k1', 3) || unpack(hash, 'k2', 4) || unpack(hash, 'k3', 7);
     if (!data) return null;
-    const [recipient, message, sender, wish = ''] = data;
+    const [recipient, message, sender, wish = '', lang, audio, motion] = data;
+    if (data.length === 7 && (!['id','en'].includes(lang) || !['muted','music'].includes(audio) ||
+        !['auto','reduce'].includes(motion))) return null;
     if (!validName(recipient) || !validName(sender) || !hasContent(recipient) || !hasContent(message) ||
         message.length > 4000 || wish.length > 80 || /[\r\n]/.test(wish)) return null;
+    window.cardSettings = lang ? {lang, audio, motion} : null;
     return {recipient, message, sender, wish};
   }
   function showName(name) {
@@ -55,8 +60,9 @@
   window.addEventListener('hashchange', () => location.reload());
   window.christmasLetter = readCard(location.hash);
   window.writing = !window.christmasLetter;
-  byId('new-letter').href = base;
   if (!window.writing) {
+    document.querySelector('.site-header').remove();
+    ui.forCard(window.cardSettings?.lang);
     // Lay out the real name before the scene measures its flight path.
     window.renderLetter(window.christmasLetter);
     if (!location.hash) ui.text(byId('letter-message'), window.christmasLetter.message);
@@ -66,7 +72,7 @@
       byId('hidden-wish').dir = 'auto';
     }
     if (hasContent(sender)) {
-      byId('reply').href = base + '#r1.' + pack([sender, recipient]);
+      byId('reply').href = base + '#r2.' + pack([sender, recipient, document.documentElement.lang]);
       byId('reply').hidden = false;
     }
     return;
@@ -78,10 +84,12 @@
   cover.prepend(document.querySelector('.site-header'));
   cover.querySelector('#greeting-title').setAttribute('aria-hidden', 'true');
   cover.after(byId('stationery').content);
-  const reply = unpack(location.hash, 'r1', 2)?.filter(v => validName(v) && hasContent(v));
-  const replying = reply?.length === 2;
+  const reply = unpack(location.hash, 'r1', 2) || unpack(location.hash, 'r2', 3);
+  const replying = reply && reply.slice(0, 2).every(v => validName(v) && hasContent(v)) &&
+    (reply.length === 2 || ['id', 'en'].includes(reply[2]));
   byId('invalid-card').hidden = !location.hash || replying;
   if (replying) {
+    ui.forReply(reply[2]);
     ui.text(byId('write-title'), 'Balas kartu');
     byId('to').value = reply[0];
     byId('from').value = reply[1];

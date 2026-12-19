@@ -38,39 +38,42 @@ def check(browser, engine, stalled):
     expect(editor.locator('#enable-animation')).to_have_text('Aktifkan animasi')
     editor.fill('#to','Rani')
     editor.fill('#message','Selamat Natal!')
+    editor.tap('#enable-animation')
+    expect(editor.locator('#enable-animation')).to_have_text('Kurangi gerak')
     editor.click('[value=create]')
     with editor.expect_popup() as popup:
         editor.click('#open-card')
     reader = popup.value
-    button = reader.locator('#enable-animation')
-    expect(button).to_be_visible()
-    assert reader.evaluate("document.getAnimations().length===0")
-    reader.tap('#enable-animation')
-    expect(button).to_have_text('Kurangi gerak')
+    reader.wait_for_selector('#tree-hint')
+    expect(reader.locator('.site-header,#enable-animation')).to_have_count(0)
+    if stalled:
+        # No device opt-in available in this new tab with blocked storage.
+        assert reader.evaluate('document.getAnimations().length===0')
+        reader.emulate_media(reduced_motion='no-preference')
     expect_motion(reader)
     reader.tap('[data-gift=star]')
     expect(reader.locator('#gift-dialog')).to_be_visible()
     reader.tap('#close-gift')
     expect_motion(reader)
-    if not stalled:
-        expect(editor.locator('#enable-animation')).to_have_text('Kurangi gerak')
-        reader.reload()
-        expect(button).to_have_text('Kurangi gerak')
-        expect_motion(reader)
-    reader.tap('#enable-animation')
-    expect(button).to_have_text('Aktifkan animasi')
-    reader.wait_for_timeout(150)
-    reader.evaluate("window.still = document.querySelector('#santa-flight').style.transform")
-    reader.wait_for_timeout(460)
-    assert reader.evaluate("""document.getAnimations().length===0 &&
-        document.querySelector('#santa-flight').style.transform===still""")
-    reader.emulate_media(reduced_motion='no-preference')
-    expect(button).to_be_hidden()
+    reader.reload()
+    reader.wait_for_selector('#tree-hint')
     expect_motion(reader)
+    editor.click('#back-to-edit')
+    editor.tap('#enable-animation')
+    expect(editor.locator('#enable-animation')).to_have_text('Aktifkan animasi')
+    expect_motion(reader)
+    editor.click('[value=create]')
+    frozen = ctx.new_page()
+    frozen.emulate_media(reduced_motion='no-preference')
+    frozen.goto(editor.input_value('#share-url'))
+    frozen.evaluate("window.still = document.querySelector('#santa-flight').style.transform")
+    frozen.wait_for_timeout(460)
+    assert frozen.evaluate("""document.getAnimations().length===0 &&
+        document.querySelector('#santa-flight').style.transform===still""")
     ctx.close()
     assert not errors, errors
     print('PASS',engine,'popup motion, gift, preference change,',
-          'no frames/storage' if stalled else 'cross-tab choice and reload')
+          'no frames/storage' if stalled else 'sender settings and reload')
 
 
 with sync_playwright() as p:

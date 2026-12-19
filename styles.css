@@ -41,9 +41,6 @@ body::before{
 .page-shell{position:relative;z-index:2;max-width:1440px;min-height:100svh;margin:auto;padding:0 56px;display:flex;flex-direction:column}
 .site-header{height:90px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 
-.card-date{display:flex;align-items:center;gap:8px}
-.card-date time{display:none}
-.wordmark-star{font:22px/1 var(--mono);font-variant-emoji:text;color:var(--gold);flex:none}
 
 .sound-toggle{
   flex:none;min-height:44px;min-width:88px;padding:0 12px;
@@ -64,7 +61,6 @@ body::before{
   .site-header:has(#enable-animation:not([hidden])){gap:4px}
 }
 @media(max-width:390px){
-  .site-header:has(#enable-animation:not([hidden])) .wordmark-star{display:none}
   #enable-animation{font-size:11px;padding:0 2px}
   #enable-animation:not([hidden]) + #sound-toggle{min-width:0;font:11px system-ui,sans-serif}
   #enable-animation:not([hidden]) + #sound-toggle::before{display:none}
@@ -170,7 +166,7 @@ body[data-reveal="letter"] .letter-dialog[open] .letter-paper{animation:paper-se
 @media(min-height:1000px) and (min-width:701px){.greeting{margin-top:26px}.christmas-scene{margin-top:16px}.invitation{margin-top:26px}.site-footer{padding-bottom:30px}}
 @media(min-width:1500px){.page-shell{max-width:1500px}}
 @media(max-width:900px){.page-shell{padding:0 28px}.planet{left:0}.planet-label{left:0}.sleigh{right:-1%;font-size:8px}.orbit-caption{left:0;font-size:8px}}
-@media(max-width:700px){.page-shell{padding:0 24px}.site-header{height:74px}.wordmark-star{font-size:19px}.scene-controls{gap:15px}.quiet-button{font-size:10px}.quiet-button>span:first-child{font-size:18px}.greeting{margin-top:14px}.dateline{margin-bottom:15px;font-size:9px;gap:15px}h1{font-size:54px;letter-spacing:-2px}.christmas-scene{height:397px;margin-top:6px}.tree-wrap{width:420px;top:11px}#ascii-tree{font-size:10.5px;line-height:9.8px;letter-spacing:.8px;min-height:314px}.tree-halo{width:340px;height:280px}.gift{font-size:10px;line-height:9px}.gifts{gap:12px}.snow-ground{font-size:8px;line-height:9px}.planet{top:40px;left:-7px;font-size:7px;opacity:.7}.planet-label,.orbit-caption,.sleigh{display:none}.hanging-star{top:32px;right:5px;font-size:9px;opacity:.7}.scene-dedication{font-size:9px}.invitation{margin-top:21px}.site-footer{padding:10px 0 20px;margin-top:8px;font-size:8px;gap:10px}.site-footer>span{max-width:155px;line-height:1.7}.text-button{font-size:9px}.letter-paper{padding:28px 28px 24px}.letter-paper h2{font-size:38px}.letter-message{font-size:16px}.edit-dialog{padding:24px}}
+@media(max-width:700px){.page-shell{padding:0 24px}.site-header{height:74px}.scene-controls{gap:15px}.quiet-button{font-size:10px}.quiet-button>span:first-child{font-size:18px}.greeting{margin-top:14px}.dateline{margin-bottom:15px;font-size:9px;gap:15px}h1{font-size:54px;letter-spacing:-2px}.christmas-scene{height:397px;margin-top:6px}.tree-wrap{width:420px;top:11px}#ascii-tree{font-size:10.5px;line-height:9.8px;letter-spacing:.8px;min-height:314px}.tree-halo{width:340px;height:280px}.gift{font-size:10px;line-height:9px}.gifts{gap:12px}.snow-ground{font-size:8px;line-height:9px}.planet{top:40px;left:-7px;font-size:7px;opacity:.7}.planet-label,.orbit-caption,.sleigh{display:none}.hanging-star{top:32px;right:5px;font-size:9px;opacity:.7}.scene-dedication{font-size:9px}.invitation{margin-top:21px}.site-footer{padding:10px 0 20px;margin-top:8px;font-size:8px;gap:10px}.site-footer>span{max-width:155px;line-height:1.7}.text-button{font-size:9px}.letter-paper{padding:28px 28px 24px}.letter-paper h2{font-size:38px}.letter-message{font-size:16px}.edit-dialog{padding:24px}}
 @media(max-width:380px){.page-shell{padding:0 17px}.scene-controls{gap:9px}.quiet-button{font-size:9px;gap:5px}h1{font-size:48px}.tree-wrap{width:310px}#ascii-tree{font-size:9px;line-height:9px;letter-spacing:.5px;min-height:288px}.christmas-scene{height:365px}.gift{font-size:9px}.tree-halo{width:290px}.planet{font-size:6px;left:-4px;top:24px}.hanging-star{font-size:8px;top:15px}.status-note{font-size:8px}.letter-button{padding:15px 18px}.letter-paper{padding:28px 23px 23px}.letter-paper h2{font-size:34px}}
 .christmas-scene{height:498px;overflow:clip}
 .tree-wrap{width:min(530px,100%);z-index:2}
@@ -282,7 +278,7 @@ body[data-reveal="gathering"] .tree-halo{background:radial-gradient(ellipse,#86b
 }
 @keyframes light-on{from{opacity:.25}to{opacity:.9}}
 @keyframes gift-sparkle{0%,100%{opacity:.7;text-shadow:0 0 3px #f5d78c}50%{opacity:1;text-shadow:0 0 7px #fff0ad,0 0 15px #edbc64}}
-@media(prefers-reduced-motion:reduce){html:not(.allow-motion) #gift-art :is(.gift-sparkle,.gift-bauble){animation:none;opacity:1}}
+html.reduce-motion #gift-art :is(.gift-sparkle,.gift-bauble){animation:none;opacity:1}
 .gift-dialog h2{font:normal 30px/1.12 var(--serif);margin:0 0 15px;letter-spacing:-.5px}
 .gift-dialog p{font-size:12px;line-height:1.85;color:#bbc2c8;margin:0}
 .star-wish #ascii-tree .star-core{animation:wish-glow 1.5s ease-in-out}
@@ -369,7 +365,8 @@ dialog{max-height:calc(100svh - 32px - env(safe-area-inset-top,0px) - env(safe-a
 @media(max-width:700px){.christmas-scene{height:478px}.tree-hint{font-size:12px}.status-note{font-size:11px}.scene-dedication{font-size:10px}.gifts{gap:10px}}
 @media(max-width:380px){.christmas-scene{height:448px}.gifts{gap:8px}}
 @media(max-width:700px) and (max-height:800px){.site-header{height:62px}.greeting{margin-top:4px}.dateline{margin-bottom:12px}h1{font-size:clamp(44px,12vw,52px)}.invitation{margin-top:5px}}
-@media(prefers-reduced-motion:reduce){html:not(.allow-motion){scroll-behavior:auto}html:not(.allow-motion) *,html:not(.allow-motion) *::before,html:not(.allow-motion) *::after{animation:none!important;transition:none!important}}
+html.reduce-motion{scroll-behavior:auto}
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{animation:none!important;transition:none!important}
 
 @media (max-width:700px){
   .page-shell{--mobile-tree-line:clamp(6.4px,1.13svh,9px)}
@@ -397,7 +394,6 @@ dialog{max-height:calc(100svh - 32px - env(safe-area-inset-top,0px) - env(safe-a
 }
 
 @media (max-width:700px){
-  .card-date time{display:inline;color:var(--gold);font:12px var(--mono)}
   .dateline{display:none}
   .sound-toggle{
     padding:0 2px;border:0;border-radius:0;background:none;
@@ -445,8 +441,6 @@ dialog{max-height:calc(100svh - 32px - env(safe-area-inset-top,0px) - env(safe-a
 
 
 /* Letter studio and shared card */
-#new-letter{color:var(--gold);padding:14px 0;text-decoration:none;font-size:12px}
-#new-letter:hover{text-decoration:underline}
 .greeting-name.long-name{font-size:.6em;line-height:1.15;letter-spacing:0}
 @media(max-width:700px) and (orientation:portrait) and (max-height:720px){
   body:not(.writing) .greeting-name.extended-name{font-size:clamp(14px,4.4vw,17px);line-height:1.08}
@@ -456,7 +450,7 @@ dialog{max-height:calc(100svh - 32px - env(safe-area-inset-top,0px) - env(safe-a
 #recipient-preview,#letter-recipient,#letter-sender{unicode-bidi:isolate}
 .letter-message{unicode-bidi:plaintext}
 .writing .page-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(406px,505px);max-width:1220px;gap:4vw;align-items:center;justify-content:center;padding:42px 5vw;overflow:clip}
-.writing :is(.card-date,.flight-layer,.scene-caption,.invitation,.hanging-star,.dateline){display:none}
+.writing :is(.flight-layer,.scene-caption,.invitation,.hanging-star,.dateline){display:none}
 .writing #main{min-width:0;align-self:center}
 .writing .greeting{margin:0}
 .writing .greeting h1{font-size:clamp(39px,4.25vw,58px);letter-spacing:-1.5px}
@@ -623,7 +617,6 @@ html:has(dialog[open]){overflow:hidden}
 .language button[aria-pressed="true"]{color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .language button:hover{color:white}
 .language button:focus-visible{outline-offset:-2px}
-.site-header .card-date{margin-right:auto}
 .writing #main .site-header{grid-column:1/-1;justify-content:center;height:auto;min-height:44px;margin:0 0 14px;gap:16px}
 .writing #main .sound-toggle,.writing #main #enable-animation{margin:0}
 .writing #main .dateline{display:none}
@@ -634,12 +627,10 @@ html:has(dialog[open]){overflow:hidden}
 @media(max-width:480px){
   .site-header{gap:5px}
   .language button{min-width:32px}
-  .wordmark-star{display:none}
   .site-header:has(#enable-animation:not([hidden])) .sound-toggle{min-width:0;font:12px system-ui,sans-serif}
   .site-header:has(#enable-animation:not([hidden])) .sound-toggle::before{display:none}
 }
 @media(max-width:370px){
-  .site-header:has(#enable-animation:not([hidden])) #new-letter{font:12px system-ui,sans-serif;white-space:nowrap}
   .site-header:has(#enable-animation:not([hidden])) #sound-toggle{font-size:11px}
   .language button{min-width:30px}
 }
@@ -672,7 +663,6 @@ html[lang="en"] #write-title{max-width:78%}
   .letter-topline .dialog-sound{font-size:11px}
 }
 @media(orientation:landscape) and (max-height:500px) and (min-width:560px){
-  body:not(.writing) .site-header{height:44px}
   .flight-layer{left:44%;overflow:clip}
   .envelope-stage{height:min(260px,100svh - 114px)}
   .flying-envelope{scale:.79}

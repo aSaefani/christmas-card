@@ -43,7 +43,6 @@
     "Buka kartu di tab baru ↗": "Open card in a new tab ↗",
     "Kode QR untuk dicetak": "Printable QR code",
     "Simpan kode QR (PNG)": "Save QR code (PNG)",
-    "Buat kartu": "New card",
     "Aktifkan animasi": "Play animations",
     "Kurangi gerak": "Reduce motion",
     "25 Desember": "December 25",
@@ -182,17 +181,26 @@
     descriptions.forEach((source, element) => aria(element, source));
     document.dispatchEvent(new Event('card-language'));
   }
-  window.cardLanguage = { t, text, aria };
+  // A received card has its own language. Never persist it as the reader's preference.
+  let fixed = false;
+  window.cardLanguage = {
+    t, text, aria,
+    forCard(lang) {
+      fixed = true;
+      if (supported(lang)) apply(lang);
+    },
+    forReply(lang) { if (supported(lang)) apply(lang); }
+  };
   for (const button of options) {
     button.addEventListener('click', () => {
       const lang = button.dataset.language;
-      if (language === lang) return;
+      if (fixed || language === lang) return;
       apply(lang);
       try { localStorage.setItem(key, lang); } catch {}
     });
   }
   window.addEventListener('storage', event => {
-    if (event.key === key || event.key === null) apply(supported(event.newValue) ? event.newValue : automatic());
+    if (!fixed && (event.key === key || event.key === null)) apply(supported(event.newValue) ? event.newValue : automatic());
   });
   apply(language);
 })();

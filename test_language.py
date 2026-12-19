@@ -20,6 +20,7 @@ def setup(browser, locale, errors):
 
 
 def check_header(page):
+    page.locator(".site-header").scroll_into_view_if_needed()
     assert page.evaluate("""() => {
       const nodes = [...document.querySelectorAll('.site-header button, .site-header a')];
       return document.documentElement.scrollWidth <= innerWidth && nodes.filter(el=>el.offsetWidth).every(el=>{
@@ -71,16 +72,20 @@ def check(browser, engine):
     reader=opened.value
     reader.wait_for_selector('#tree-hint')
     expect(reader.locator('#tree-hint')).to_contain_text('letter')
-    check_header(reader)
+    expect(reader.locator('.site-header,[data-language],#enable-animation,#sound-toggle,#new-letter')).to_have_count(0)
     expect(reader.locator('.gifts')).to_have_attribute('aria-label','Tap one of the three gifts for a surprise')
     for kind, word in [('wish','rest'),('rudolph','Rudolph'),('star','light')]:
         reader.tap('[data-gift='+kind+']')
         expect(reader.locator('#gift-title')).to_contain_text(word)
         reader.tap('#close-gift')
-    reader.tap('[data-language=id]')
-    expect(reader.locator('[data-gift=star]')).to_have_attribute('aria-label','Buka hadiah emas: sebuah bintang. Sudah dibuka')
-    expect(p.locator('#copy-url')).to_have_text('Salin tautan')
-    reader.tap('[data-language=en]')
+    expect(reader.locator('[data-gift=star]')).to_have_attribute('aria-label','Open the gold gift with a star. Already opened')
+    # Editing a new card must not change the shared one, even in a sibling tab.
+    p.click('#back-to-edit')
+    p.click('[data-language=id]')
+    p.click('[value=create]')
+    other = p.input_value('#share-url')
+    assert other != link
+    expect(reader.locator('html')).to_have_attribute('lang','en')
     assert reader.url==link
     reader.tap('#read-direct' if reader.is_visible('#read-direct') else '#ascii-tree')
     expect(reader.locator('#letter-title')).to_have_text('Merry Christmas!')
@@ -95,11 +100,9 @@ def check(browser, engine):
     reader.tap('#close-letter')
     reader.tap('#wish-star')
     expect(reader.locator('#wish-hint')).to_have_text('Two more taps.')
-    reader.tap('[data-language=id]')
-    expect(reader.locator('#wish-hint')).to_have_text('Dua ketukan lagi.')
     reader.tap('#wish-star')
+    expect(reader.locator('#wish-hint')).to_have_text('One more tap.')
     reader.tap('#wish-star')
-    reader.tap('[data-language=en]')
     expect(reader.locator('#hidden-wish')).to_have_text('Ketuk pohon untuk baca ulang.')
     expect(reader.locator('#save-stars')).to_have_text('Save constellation')
     ctx.close()
@@ -110,8 +113,22 @@ def check(browser, engine):
     expect(p.locator('html')).to_have_attribute('lang','en')
     expect(p.locator('#recipient-preview')).to_have_text('Ana')
     expect(p.locator('#hidden-wish')).to_contain_text('proud of you')
-    p.tap('[data-language=id]')
-    expect(p.locator('#new-letter')).to_have_text('Buat kartu')
+    expect(p.locator('.site-header')).to_have_count(0)
+    for url, lang, title in [(other,'id','Selamat Natal!'),(link,'en','Merry Christmas!')]:
+        page = ctx.new_page()
+        page.goto(url)
+        expect(page.locator('html')).to_have_attribute('lang',lang)
+        expect(page.locator('#letter-title')).to_have_text(title)
+        expect(page.locator('#letter-message')).to_have_text('Selamat Natal!')
+        expect(page.locator('.site-header')).to_have_count(0)
+    ctx.close()
+    ctx=setup(browser,'id-ID',errors)
+    p=ctx.new_page()
+    p.goto(link)
+    expect(p.locator('html')).to_have_attribute('lang','en')
+    assert p.evaluate("localStorage.getItem('christmas-card-language')===null")
+    p.goto(BASE)
+    expect(p.locator('html')).to_have_attribute('lang','id')
     ctx.close()
     assert not errors, errors
     print('PASS',engine,'ID/EN, auto, drafts, QR, shared tab, gifts, reply, wish, blocked storage, legacy link')

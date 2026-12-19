@@ -4,13 +4,15 @@
 
 Tulis nama penerima dan isi surat. Nama pengirim boleh dikosongkan. Pilih **Pratinjau surat** untuk membaca hasilnya, lalu **Buat tautan** untuk menyalin tautan atau membagikannya melalui perangkat yang mendukung.
 
-Penerima bisa membuka surat dengan menggoyangkan ponsel tiga kali, memilih **Buka tanpa goyangan**, atau mengeklik pohon di komputer. Kartu juga memuat tiga hadiah ASCII, salju, musik, dan rasi nama yang bisa disimpan sebagai PNG. Tombol **Buat kartu** membuka formulir kosong.
+Penerima bisa membuka surat dengan menggoyangkan ponsel tiga kali, memilih **Buka tanpa goyangan**, atau mengeklik pohon di komputer. Kartu juga memuat tiga hadiah ASCII, salju, musik, dan rasi nama yang bisa disimpan sebagai PNG. Menu pengaturan hanya tampil saat membuat kartu. Penerima tetap bisa membisukan suara dari surat atau hadiah.
 
 ## Bahasa / Language
 
-Pilih **ID / EN** di bagian atas editor atau kartu. Bahasa awal mengikuti browser, dengan bahasa Inggris untuk browser selain bahasa Indonesia. Pilihan disimpan di perangkat jika diizinkan. Tautan tidak mengatur bahasa penerima. Nama dan pesan pribadi tetap sesuai tulisan pengirim.
+Pilih **ID / EN** di bagian atas editor. Bahasa awal mengikuti browser. Saat **Buat tautan** ditekan, tautan dan QR menyertakan bahasa, pengaturan musik dan pilihan pengurangan gerak. Pilihan ini tetap berlaku meski pengirim membuat kartu lain. Nama, isi surat dan pesan bintang tetap sesuai tulisan pengirim. Kartu lama tanpa pengaturan memakai bahasa perangkat atau pilihan yang sudah tersimpan.
 
-Choose **EN** at the top of the editor or the card to switch to English. The interface, writing suggestions, and gift messages change language. Personal letters stay in the language they were written in.
+Tautan baru memakai format `#k3.`. Kartu balasan membuka editor dengan bahasa kartu asal dan kedua nama ditukar. Penerima yang memakai mode kurangi gerak di perangkatnya tetap dilindungi. Browser dapat menunda pemutaran musik hingga layar disentuh.
+
+Choose **EN** in the editor before creating a link. The recipient sees the card in English without the editor menu. Personal letters and star messages stay in the language they were written in.
 
 ## Menulis dan membalas
 

@@ -4,30 +4,37 @@
   const control = document.getElementById('enable-animation');
   const key = 'christmas-card-allow-motion';
   const motion = window.cardMotion = new EventTarget();
-  let optedIn = false;
-
+  const fixed = window.cardSettings?.motion;
+  let preference = null;
   function sync() {
-    const reduce = system.matches && !optedIn;
-    document.documentElement.classList.toggle('allow-motion', system.matches && optedIn);
-    control.hidden = !system.matches;
-    window.cardLanguage.text(control, reduce ? 'Aktifkan animasi' : 'Kurangi gerak');
+    // Only an explicit request to reduce animation travels with the link.
+    // An automatic card still respects the reader's device accessibility setting.
+    motion.setting = fixed || (preference === 'false' ? 'reduce' : 'auto');
+    const reduce = motion.setting === 'reduce' || (system.matches && preference !== 'true');
+    document.documentElement.classList.toggle('reduce-motion', reduce);
+    if (control) {
+      control.hidden = false;
+      window.cardLanguage.text(control, reduce ? 'Aktifkan animasi' : 'Kurangi gerak');
+    }
     if (motion.matches === reduce) return;
     motion.matches = reduce;
     motion.dispatchEvent(new Event('change'));
   }
   function restore() {
-    try { optedIn = localStorage.getItem(key) === 'true'; } catch (_) {}
+    try { preference = localStorage.getItem(key); } catch (_) {}
     sync();
   }
-  control.addEventListener('click', () => {
-    optedIn = !optedIn;
-    try { localStorage.setItem(key, String(optedIn)); } catch (_) {}
+  control?.addEventListener('click', () => {
+    preference = String(motion.matches);
+    try { localStorage.setItem(key, preference); } catch (_) {}
     sync();
   });
-  window.addEventListener('storage', event => {
-    if (event.key === key || event.key === null) restore();
-  });
-  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  if (!fixed) {
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) restore();
+    });
+    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  }
   if (system.addEventListener) system.addEventListener('change', sync);
   else system.addListener(sync);
   restore();

@@ -58,7 +58,7 @@ with sync_playwright() as driver:
         editor.click('[value=create]')
         check_width(editor)
         url=editor.input_value('#share-url')
-        assert url.startswith(base+'#k1.') and who not in url
+        assert url.startswith(base+'#k3.') and who not in url
         editor.click('#copy-url')
         expect(editor.locator('#share-note')).to_contain_text('Tautan disalin')
         editor.click('#back-to-edit')
@@ -87,7 +87,8 @@ with sync_playwright() as driver:
         expect(reader.locator('#constellation')).to_be_visible()
         reader.goto(other)
         expect(reader.locator('#letter-message')).to_have_text('Versi kedua')
-        reader.click('#new-letter')
+        expect(reader.locator('.site-header,#new-letter')).to_have_count(0)
+        reader.goto(base)
         expect(reader.locator('#to')).to_have_value('')
         reader.goto(url[:-6])
         expect(reader.locator('#invalid-card')).to_be_visible()

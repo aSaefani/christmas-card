@@ -95,12 +95,17 @@ async () => {
   check([...document.querySelectorAll('[data-gift]')].every(button => button.dataset.opened === 'true'), 'All opened gifts have a persistent visit marker');
   // Phone shaking is covered in the touch-enabled browser context in test_card.py.
   find('return-to-tree').click();
-  const mute = find('sound-toggle');
-  const initialMute = mute.getAttribute('aria-pressed');
-  mute.click();
-  check(mute.getAttribute('aria-pressed') !== initialMute, 'Mute changes state');
-  mute.click();
-  check(mute.getAttribute('aria-pressed') === initialMute, 'Audio state restores');
+  check(!document.querySelector('.site-header'), 'Shared card has no editor menu');
+  document.querySelector('[data-gift="star"]').click();
+  const mute = document.querySelector('#gift-dialog .dialog-sound');
+  if (!mute.hidden) {
+    const initialMute = mute.textContent;
+    mute.click();
+    check(mute.textContent !== initialMute, 'Mute changes state');
+    mute.click();
+    check(mute.textContent === initialMute, 'Audio state restores');
+  }
+  find('close-gift').click();
 
   const responsive = [];
   for (const width of [320, 390, 768]) {

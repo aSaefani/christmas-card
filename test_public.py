@@ -51,7 +51,7 @@ def check(browser, engine):
     p.tap('#close-letter')
     p.tap('[value=create]')
     link = p.input_value('#share-url')
-    assert link.startswith(HOME+'#k2.')
+    assert link.startswith(HOME+'#k3.')
     p.tap('#qr-panel summary')
     expect(p.locator('#save-qr')).to_be_visible()
     assert p.locator('#save-qr').get_attribute('href').startswith('data:image/png;base64,')
@@ -75,7 +75,7 @@ def check(browser, engine):
     expect(r.locator('#star-note')).to_have_value('')
     r.fill('#message','Untukmu juga!')
     r.tap('[value=create]')
-    assert r.input_value('#share-url').startswith(HOME+'#k1.')
+    assert r.input_value('#share-url').startswith(HOME+'#k3.')
     r.close()
     reader.tap('#close-letter')
     for _ in range(3):

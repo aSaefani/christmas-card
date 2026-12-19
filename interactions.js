@@ -15,8 +15,12 @@
   let musicLevel = .85;
   const soundControls = document.querySelectorAll('#sound-toggle, .dialog-sound');
   const muteKey = 'sepucuk-natal-muted';
-  let muted = false;
-  try { muted = localStorage.getItem(muteKey) === 'true'; } catch (_) {}
+  const fixedAudio = window.cardSettings?.audio;
+  let muted = fixedAudio === 'muted';
+  if (!fixedAudio) {
+    try { muted = localStorage.getItem(muteKey) === 'true'; } catch (_) {}
+  }
+  window.cardAudioMuted = () => muted;
   function isPlaying() {
     return !muted && audioContext?.state === 'running';
   }
@@ -160,10 +164,11 @@
   function toggleSound(event) {
     event.stopPropagation();
     applyMute(isPlaying());
+    if (fixedAudio) return; // Dialog mute applies only to this playback.
     try { localStorage.setItem(muteKey, String(muted)); } catch (_) {}
   }
   window.addEventListener?.('storage', event => {
-    if (event.key === muteKey) applyMute(event.newValue === 'true');
+    if (!fixedAudio && event.key === muteKey) applyMute(event.newValue === 'true');
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -172,7 +177,7 @@
     } else startMusic();
   });
   window.addEventListener?.('pageshow', event => {
-    if (!event.persisted) return;
+    if (!event.persisted || fixedAudio) return;
     try { muted = localStorage.getItem(muteKey) === 'true'; } catch (_) {}
     applyMute(muted);
   });
