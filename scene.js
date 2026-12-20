@@ -268,13 +268,9 @@
     const top = flightTop;
     const travelY = Math.max(0, flightBottom - art.height * scale - margin - top);
     let x = margin + travelX * (.5 - .5 * Math.cos(phase * 2 + .55)) - wakeWidth * scale;
-    let y = top + travelY * (.5 - .5 * Math.cos(phase + .028 * Math.sin(phase * 6)));
-    if (motionQuery.matches && !motionQuery.still) {
-      // A short arc above the tree instead of a full-screen crossing.
-      x = margin - wakeWidth * scale + Math.min(travelX, 64) * (.5 + .5 * Math.sin(time * .48));
-      y = top + Math.min(travelY, 6) * (.5 - .5 * Math.cos(time * .8));
-    } else if (cycle >= 24.5) x -= (x + (art.width + wakeWidth) * scale) * (1 - entry) ** 2;
+    if (cycle >= 24.5) x -= (x + (art.width + wakeWidth) * scale) * (1 - entry) ** 2;
     else x += (flightWidth - x) * exit ** 2;
+    const y = top + travelY * (.5 - .5 * Math.cos(phase));
     const pass = Math.floor(time / 26);
     if (pass > lastPass) {
       lastPass = pass;
@@ -315,6 +311,9 @@
   const paused = motionQuery.still;
   let w = 0, h = 0, snowflakes = [];
   let last = 0, elapsed = 0, frame = 0, paintedAt = -1;
+  // Use the same 26-second route as the original mobile card, independent
+  // of the slower snow and ornament clock on reduced-motion devices.
+  let flightTime = 0;
   let parallax = { x: 0, y: 0 };
   let reading = false, revealing = false, titleBottom = 280;
   function drawSnow() {
@@ -417,7 +416,7 @@
     draw();
   });
   function draw() {
-    drawFlight(elapsed);
+    drawFlight(flightTime);
     if (treeVisible && !constellationVisible) drawOrbits(elapsed);
     drawSnow();
     paintedAt = elapsed;
@@ -427,6 +426,7 @@
     if (paused || reading || document.hidden) return;
     const delta = last ? Math.min((now - last) / 1000, .1) : 0;
     const speed = motionQuery.matches ? .45 : 1;
+    flightTime += delta;
     elapsed += delta * speed;
     last = now;
     // Slow the travel distance, not the refresh rate.
@@ -435,7 +435,7 @@
     const step = speed / hz;
     const due = elapsed - paintedAt >= step - .001;
     if (treeVisible && !constellationVisible && due) drawOrbits(elapsed);
-    if (flight && treeVisible && (!motionQuery.matches || due)) drawFlight(elapsed);
+    if (flight && treeVisible) drawFlight(flightTime);
     if (due) {
       drawSnow();
       paintedAt += Math.max(1, Math.floor((elapsed - paintedAt + .001) / step)) * step;
@@ -482,7 +482,7 @@
     const observer = new ResizeObserver(() => {
       sizeFlight();
       maskTree(Math.round(parallax.x * 7), Math.round(parallax.y * 5));
-      drawFlight(elapsed);
+      drawFlight(flightTime);
     });
     observer.observe(flightLayer);
     observer.observe(document.querySelector('.greeting'));
