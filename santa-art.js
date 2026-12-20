@@ -84,8 +84,8 @@ window.ChristmasFlight = (() => {
 
   const frosted = document.documentElement.dataset.theme === 'snow';
   const colors = frosted ? {
-    gold:'#89451c', green:'#23604c', shade:'#153b44', snow:'#2f5d7a',
-    red:'#a41230', blue:'#2b658a', deer:'#793b26', sled:'#87223e'
+    gold:'#795020', green:'#235043', shade:'#203746', snow:'#374f62',
+    red:'#79273f', blue:'#324e68', deer:'#623b2b', sled:'#703145'
   } : {
     gold:'#ffe0a1', green:'#68bb8e', shade:'#387e68', snow:'#eaf2ff',
     red:'#f57479', blue:'#8bbbf1', deer:'#e2b080', sled:'#ce515f'
@@ -150,7 +150,7 @@ window.ChristmasFlight = (() => {
         if(j===3 && '[]='.includes(ch)) return colors.gold;
         if(j===4) return colors.snow;
         if(j===5) return '#a7b7ce';
-        return i<8 ? '#c14c59' : colors.red;
+        return i<8 && !frosted ? '#c14c59' : colors.red;
       });
     
       ctx.drawImage(santaPortrait(),13,-38+bob,225,98);

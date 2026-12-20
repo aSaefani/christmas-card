@@ -170,7 +170,16 @@
       ui.text(saveNote, 'Gambar belum siap. Coba simpan lagi.');
       return;
     }
-    ink.fillStyle = color('night'); ink.fillRect(0, 0, 900, 1200);
+    const horizon = color('horizon');
+    if (horizon) {
+      const sky = ink.createLinearGradient(0, 0, 0, 1200);
+      sky.addColorStop(0, color('night'));
+      sky.addColorStop(1, horizon);
+      ink.fillStyle = sky;
+    } else {
+      ink.fillStyle = color('night');
+    }
+    ink.fillRect(0, 0, 900, 1200);
     ink.strokeStyle = color('print-frame'); ink.strokeRect(42, 42, 816, 1116);
     ink.fillStyle = color('print-dots'); ink.font = '18px monospace';
     for (let i = 0; i < 150; i++) {

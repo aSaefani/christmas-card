@@ -5,7 +5,7 @@
     "Tema Natal": "Christmas theme",
     "Malam": "Midnight",
     "Emas": "Golden",
-    "Salju": "Snow",
+    "Biru Salju": "Frosted Blue",
     "Sepohon Natal dari huruf, sebentang langit bersalju, dan sepucuk surat untukmu.": "An ASCII Christmas tree, a snowy sky, and a letter just for you.",
     "Sebuah pohon dari huruf, langit bersalju, dan surat yang menunggu untuk ditemukan.": "An ASCII Christmas tree, falling snow, and a letter waiting to be opened.",
     "Pohon Natal ASCII berkilau, Santa, dan langit antariksa bersalju": "A sparkling ASCII Christmas tree and Santa under a snowy night sky",

@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright, expect
 LIVE = '--live' in sys.argv
 HOME = 'https://christmas-card-ark.pages.dev/' if LIVE else 'https://card.test/'
 HTML = (Path(__file__).parent / 'dist/index.html').read_bytes()
-THEMES = {'midnight':'#080e19', 'golden':'#260e16', 'snow':'#e8f3fa'}
+THEMES = {'midnight':'#080e19', 'golden':'#260e16', 'snow':'#a8bdcf'}
 
 
 def check(browser, engine):
@@ -24,7 +24,10 @@ def check(browser, engine):
     assert editor.goto(HOME).ok
     expect(editor.locator('#themes input:checked')).to_have_value('midnight')
     expect(editor.locator('#themes legend')).to_have_text('Tema Natal')
+    snow_label = editor.locator('#themes [value=snow]+span')
+    expect(snow_label).to_have_text('Biru Salju')
     editor.tap('[data-language=en]')
+    expect(snow_label).to_have_text('Frosted Blue')
     expect(editor.locator('#themes legend')).to_have_text('Christmas theme')
     editor.fill('#to','Nadia')
     editor.fill('#from','Ayu')
@@ -35,6 +38,13 @@ def check(browser, engine):
         expect(editor.locator('html')).to_have_attribute('data-theme',theme)
         expect(editor.locator('meta[name=theme-color]')).to_have_attribute('content',background)
         assert editor.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert editor.locator('#themes span').evaluate_all('''els=>els.every(el=>{
+          const range = new Range();
+          range.selectNodeContents(el);
+          return range.getClientRects().length === 1 && el.scrollWidth <= el.clientWidth;
+        })''')
+        if theme == 'snow':
+            assert editor.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--snowfall').trim()") == '#ffffff'
         orbits.add(editor.evaluate("document.querySelector('#orbit-lights').toDataURL()"))
         editor.tap('[value=preview]')
         paper = editor.locator('.letter-paper').evaluate('el=>getComputedStyle(el).backgroundColor')
@@ -79,14 +89,22 @@ def check(browser, engine):
         q.evaluate("""() => {
           const save=HTMLCanvasElement.prototype.toBlob;
           HTMLCanvasElement.prototype.toBlob=function(...args){
-            window.paperPixel=[...this.getContext('2d').getImageData(0,0,1,1).data];
+            const pixel = y => [...this.getContext('2d').getImageData(0,y,1,1).data];
+            window.paperPixels=[pixel(0),pixel(this.height-1)];
             return save.apply(this,args);
           };
         }""")
         with q.expect_download() as download:
             q.tap('#save-stars')
         assert download.value.suggested_filename=='Constellation-Nadia.png'
-        assert q.evaluate('paperPixel')==list(bytes.fromhex(background[1:]))+[255]
+        top, bottom = q.evaluate('paperPixels')
+        if theme == 'snow':
+            # Browsers may dither a gradient endpoint by one RGB level.
+            for pixel, expected in [(top, background), (bottom, '#d1dfe8')]:
+                assert pixel[3] == 255
+                assert all(abs(a-b) <= 1 for a,b in zip(pixel[:3],bytes.fromhex(expected[1:]))), pixel
+        else:
+            assert top == bottom == list(bytes.fromhex(background[1:]))+[255]
         q.close()
         editor.tap('#back-to-edit')
     assert len(orbits)==3 and len(papers)==3 and len(set(links.values()))==3

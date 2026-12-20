@@ -10,13 +10,13 @@ Penerima bisa membuka surat dengan menggoyangkan ponsel tiga kali, memilih **Buk
 
 Pilih **ID / EN** di bagian atas editor. Bahasa awal mengikuti browser. Saat **Buat tautan** ditekan, tautan dan QR menyertakan bahasa, pengaturan musik dan pilihan pengurangan gerak. Pilihan ini tetap berlaku meski pengirim membuat kartu lain. Nama, isi surat dan pesan bintang tetap sesuai tulisan pengirim. Kartu lama tanpa pengaturan memakai bahasa perangkat atau pilihan yang sudah tersimpan.
 
-Tautan tema Malam tetap memakai format `#k3.`. Tema Emas dan Salju memakai `#k4.`. Kartu balasan membuka editor dengan bahasa kartu asal dan kedua nama ditukar. Penerima yang memakai mode kurangi gerak di perangkatnya tetap dilindungi. Browser dapat menunda pemutaran musik hingga layar disentuh.
+Tautan tema Malam tetap memakai format `#k3.`. Tema Emas dan Biru Salju memakai `#k4.`. Kartu balasan membuka editor dengan bahasa kartu asal dan kedua nama ditukar. Penerima yang memakai mode kurangi gerak di perangkatnya tetap dilindungi. Browser dapat menunda pemutaran musik hingga layar disentuh.
 
 Choose **EN** in the editor before creating a link. The recipient sees the card in English without the editor menu. Personal letters and star messages stay in the language they were written in.
 
 ## Tema Natal
 
-Pilih **Malam**, **Emas**, atau **Salju** di bawah judul formulir. Pilihan langsung terlihat pada pohon dan kertas surat. Setiap tab editor menyimpan pilihannya sendiri selama riwayat halaman tersedia. Tautan dan QR mengikuti tema saat dibuat. Untuk mengubah kartu yang sudah dibagikan, buat tautan baru.
+Pilih **Malam**, **Emas**, atau **Biru Salju** (Frosted Blue) di bawah judul formulir. Pilihan langsung terlihat pada pohon dan kertas surat. Setiap tab editor menyimpan pilihannya sendiri selama riwayat halaman tersedia. Tautan dan QR mengikuti tema saat dibuat. Tautan Salju lama otomatis memakai palet Biru Salju. Untuk mengubah kartu yang sudah dibagikan, buat tautan baru.
 
 Tema juga berlaku untuk hadiah, rasi nama, unduhan PNG, dan tampilan awal balasan. Tema Malam adalah tampilan asli untuk kartu lama. Penerima tidak melihat pemilih tema.
 

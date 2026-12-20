@@ -6,6 +6,7 @@
     const css = getComputedStyle(document.documentElement);
     const color = name => css.getPropertyValue('--' + name).trim();
     return { orbitA: color('orbit-a'), orbitB: color('orbit-b'), snow: color('snowfall'),
+      flakeScale: document.documentElement.dataset.theme === 'snow' ? 1.35 : 1,
       stars: color('sky-stars'), classic: document.documentElement.dataset.theme === 'midnight' };
   }
   let palette = getPalette();
@@ -318,7 +319,7 @@
       const x = flake.x + 9 * Math.sin(elapsed * .6 + flake.y);
       flakes.globalAlpha = flake.alpha * Math.max(.16, Math.min(1, (y - titleBottom + 90) / 160));
       flakes.beginPath();
-      flakes.arc(x, y, flake.r, 0, Math.PI * 2);
+      flakes.arc(x, y, flake.r * palette.flakeScale, 0, Math.PI * 2);
       flakes.fill();
     }
   }
