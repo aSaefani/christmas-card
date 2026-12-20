@@ -246,3 +246,79 @@
     letter-spacing: 0.4px;
   }
 }
+
+/* The sack sits near the first fifth of the sleigh. Align it with the fold at release. */
+#delivery-sleigh {
+  position: absolute;
+  left: 50%;
+  top: 48px;
+  width: min(66vw, 300px, 47svh);
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+}
+
+body:is([data-reveal='envelope'], [data-reveal='opening']) #santa-flight {
+  visibility: hidden;
+}
+
+body[data-reveal='envelope'] #delivery-sleigh {
+  animation: sleigh-delivery 1.12s linear both;
+}
+
+body[data-reveal='envelope'] .flying-envelope {
+  animation: letter-drop 0.64s 0.48s both;
+}
+
+.scene-idle
+  #reveal-dialog
+  :is(#delivery-sleigh, .flying-envelope, .envelope-flap, .envelope-sheet) {
+  animation-play-state: paused;
+}
+
+@keyframes sleigh-delivery {
+  0% {
+    transform: translate(-125%, 15%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  43% {
+    transform: translate(-20%, -5%);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(85%, 8%);
+    opacity: 0;
+  }
+}
+
+@keyframes letter-drop {
+  from {
+    opacity: 0;
+    transform: translateY(max(-46px, -8svh)) rotate(9deg) scale(0.09);
+  }
+  14% {
+    opacity: 1;
+  }
+  72% {
+    transform: translateY(6px) rotate(-5deg) scale(1.01);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg);
+  }
+}
+
+@media (max-height: 420px) {
+  #delivery-sleigh {
+    top: 28px;
+  }
+  #reveal-dialog .reveal-close {
+    top: -14px;
+  }
+}

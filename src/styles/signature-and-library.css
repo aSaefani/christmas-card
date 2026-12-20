@@ -1,0 +1,77 @@
+#autograph,
+#library {
+  border-bottom: 1px solid var(--line);
+}
+#studio :is(#autograph, #library) p,
+#offline-status {
+  font:
+    13px/1.55 system-ui,
+    sans-serif;
+  margin: 4px 0 12px;
+}
+#ink-pad {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #fffdf6;
+  outline: 1px solid var(--line);
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.ink-actions,
+#saved-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ink-actions button {
+  touch-action: manipulation;
+}
+
+#studio .ink-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#letter-ink {
+  width: min(100%, 210px);
+  height: auto;
+  margin-top: 6px;
+}
+#saved-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#saved-list li {
+  border-top: 1px solid var(--line);
+}
+#saved-list a {
+  flex: 1;
+  min-width: 80px;
+  overflow-wrap: anywhere;
+  padding: 12px 0;
+  color: inherit;
+}
+#keep-letter {
+  margin: 8px 0 16px;
+}
+#keep-letter :is(button, a) {
+  background: none;
+  border: 0;
+  padding: 10px 0;
+  min-height: 44px;
+  font:
+    600 13px/1.5 system-ui,
+    sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: inherit;
+  cursor: pointer;
+}
+#offline-status:empty,
+#ink-status:empty {
+  display: none;
+}

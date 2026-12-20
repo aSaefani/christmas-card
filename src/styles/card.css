@@ -1410,10 +1410,6 @@ body[data-reveal='letter'] .letter-dialog[open] .letter-paper {
   transform-style: preserve-3d;
 }
 
-body[data-reveal='envelope'] .flying-envelope {
-  animation: envelope-arrival 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
 body[data-reveal='opening'] .flying-envelope {
   transform: rotate(-3deg);
 }
@@ -1721,17 +1717,6 @@ html.reduce-motion #gift-art :is(.gift-sparkle, .gift-bauble) {
   100% {
     opacity: 1;
     filter: brightness(1.4);
-  }
-}
-
-@keyframes envelope-arrival {
-  from {
-    opacity: 0;
-    transform: translate(var(--launch-x, 0px), var(--launch-y, 65px)) rotate(-10deg) scale(0.16);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(-3deg) scale(1);
   }
 }
 
