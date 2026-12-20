@@ -3,7 +3,10 @@
 /kantor-pos/
 /kereta-malam/
 /video/
-/preview/*.png
+/preview/
+/local/
+/tests/
+/test_*.py
 __pycache__/
 .env
 .env.*

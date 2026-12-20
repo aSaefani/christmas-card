@@ -1,0 +1,248 @@
+/* Each part keeps its own slow rhythm, like decorations moving in a light breeze. */
+.planet {
+  animation: planet-drift 12s ease-in-out -3s infinite;
+}
+
+.hanging-star {
+  transform-origin: 50% 0;
+  animation: star-pendulum 7.4s ease-in-out -1.8s infinite;
+}
+
+.tree-art {
+  display: block;
+  pointer-events: none;
+  min-height: inherit;
+  transform-origin: center bottom;
+  animation: tree-sway 9.5s ease-in-out -2.5s infinite;
+}
+
+#orbit-lights {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: center bottom;
+  animation: tree-sway 9.5s ease-in-out -2.5s infinite;
+}
+
+.tree-halo {
+  animation: halo-breathe 10s ease-in-out -1.2s infinite;
+}
+
+.gift {
+  transform-origin: 50% 100%;
+  animation: gift-rock 8s ease-in-out infinite;
+  --rest-tilt: 0deg;
+}
+
+.gift-red {
+  --rest-tilt: -5deg;
+  animation-duration: 7.8s;
+  animation-delay: -1.3s;
+}
+
+.gift-gold {
+  animation-duration: 10.6s;
+  animation-delay: -5.6s;
+}
+
+.gift-green {
+  --rest-tilt: 5deg;
+  animation-duration: 9.2s;
+  animation-delay: -3.7s;
+}
+
+#ascii-tree .star-core {
+  animation: star-glimmer 6.8s ease-in-out -2s infinite;
+}
+
+.ornament-motion {
+  display: inline-block;
+  transform-origin: 50% -3px;
+  animation: ornament-swing var(--swing-duration) ease-in-out var(--phase) infinite;
+}
+
+.bauble-red,
+.bauble-gold,
+.bauble-ice {
+  font-weight: bold;
+  text-shadow:
+    0 0 3px currentColor,
+    0 0 6px currentColor;
+}
+
+.glass-ruby {
+  color: var(--cranberry, #ff888e);
+}
+
+.glass-diamond {
+  color: var(--ribbon, #ffdc8d);
+}
+
+.glass-drop {
+  color: var(--azure, #bdeaff);
+}
+
+:is(.glass-ruby, .glass-diamond, .glass-drop) .ornament-motion {
+  position: relative;
+}
+
+:is(.glass-ruby, .glass-diamond, .glass-drop) .ornament-motion::before {
+  content: '';
+  position: absolute;
+  top: 18%;
+  left: 24%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff5d8;
+  opacity: 0.45;
+  transition: opacity 0.18s;
+}
+
+.reflecting .ornament-motion::before {
+  opacity: 1;
+  box-shadow: 0 0 4px #fff3d2;
+}
+
+.glass-drop .ornament-motion::after {
+  content: 'v';
+  position: absolute;
+  top: 63%;
+  left: 0;
+  width: 100%;
+  font-size: 0.75em;
+  line-height: 1;
+}
+
+@keyframes ornament-swing {
+  0%,
+  100% {
+    transform: rotate(-11deg) translateY(0);
+  }
+  50% {
+    transform: rotate(12deg) translateY(0.8px);
+  }
+}
+
+@keyframes planet-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-16deg);
+  }
+  44% {
+    transform: translate3d(5px, -8px, 0) rotate(-12deg);
+  }
+  74% {
+    transform: translate3d(-2px, -3px, 0) rotate(-17deg);
+  }
+}
+
+@keyframes star-pendulum {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes tree-sway {
+  0%,
+  100% {
+    transform: rotate(-0.55deg);
+  }
+  46% {
+    transform: rotate(0.7deg);
+  }
+  78% {
+    transform: rotate(-0.15deg);
+  }
+}
+
+@keyframes halo-breathe {
+  0%,
+  100% {
+    opacity: 0.76;
+    transform: translateX(-50%) scale(0.98);
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.04);
+  }
+}
+
+@keyframes gift-rock {
+  0%,
+  65%,
+  100% {
+    transform: rotate(var(--rest-tilt));
+  }
+  80% {
+    transform: translateY(-1px) rotate(calc(var(--rest-tilt) + 1.1deg));
+  }
+}
+
+@keyframes star-glimmer {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  52% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 700px) {
+  .christmas-scene {
+    height: 448px;
+  }
+  .tree-wrap {
+    width: 100%;
+  }
+  #ascii-tree {
+    letter-spacing: 0.65px;
+  }
+  .hanging-star {
+    display: none;
+  }
+  .planet {
+    opacity: 0.45;
+  }
+  .tree-hint {
+    font-size: 9px;
+  }
+  .invitation {
+    margin-top: 10px;
+  }
+  .quiet-button {
+    width: 44px;
+    justify-content: center;
+  }
+  .quiet-button [data-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .scene-controls {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 380px) {
+  .christmas-scene {
+    height: 418px;
+  }
+  #ascii-tree {
+    letter-spacing: 0.4px;
+  }
+}

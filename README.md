@@ -41,44 +41,33 @@ Tema juga berlaku untuk hadiah, rasi nama, unduhan PNG, dan tampilan awal balasa
 - Jika surat diubah, buat dan kirim tautan baru. Tautan lama tetap memuat surat lama dan tidak bisa dicabut satu per satu. Sebagian aplikasi bisa memotong tautan yang sangat panjang.
 - Musik mengikuti kebijakan browser. Bila putar otomatis diblokir, sentuh layar. Pilihan mute dan status hadiah disimpan di perangkat.
 
-## Pengembangan
+## Menjalankan website
 
-Jalankan dari akar repositori dengan Node.js dan Python 3.
+Dari folder utama, jalankan perintah berikut. Proses build hanya memerlukan Node.js, tanpa instalasi paket tambahan.
 
-```sh
-node build.js --site=https://christmas-card-ark.pages.dev/
+~~~sh
+node scripts/build-site.js --site=https://christmas-card-ark.pages.dev/
 python -m http.server 8080 --bind 127.0.0.1 --directory dist
-```
+~~~
 
-Buka [editor lokal](http://127.0.0.1:8080/). Untuk menguji kartu contoh tanpa formulir, buka [kartu Nadia](http://127.0.0.1:8080/?to=Nadia).
+Buka [editor lokal](http://127.0.0.1:8080/) atau [contoh kartu](http://127.0.0.1:8080/?to=Nadia). Python hanya dipakai untuk server lokal.
 
-- `vendor/qrcode-generator.min.js` adalah qrcode-generator 2.0.4 (MIT), diperkecil dengan Terser dan disertakan dalam HTML. Situs tidak menghubungi layanan QR eksternal.
-- `creator.js` menangani formulir, pratinjau, validasi dan tautan kartu.
-- `index.html` dan `styles.css` memuat antarmuka editor serta kartu.
-- `scene.js` dan `santa-art.js` menggambar pohon, Santa, lampu dan salju.
-- `interactions.js` dan `experience.js` menangani surat, musik, hadiah, sensor dan rasi bintang.
+## Susunan kode
 
-## Pengujian
+| Lokasi | Isi |
+| --- | --- |
+| `index.html` | Struktur editor, pohon, hadiah, dan surat |
+| `src/editor` | Formulir, draf, pratinjau, tautan, QR, dan ekspor PNG |
+| `src/card` | Adegan Natal, Santa, interaksi hadiah, musik, dan rasi bintang |
+| `src/shared` | Terjemahan dan pengaturan gerak untuk editor dan penerima |
+| `src/styles` | Tampilan kartu, animasi, tata letak layar kecil, formulir, dan tema |
+| `assets/icons` | Ikon perangko untuk browser dan layar utama |
+| `assets/images` | Gambar pratinjau saat tautan dibagikan |
+| `vendor` | qrcode-generator 2.0.4 (MIT), pustaka lokal untuk membuat QR |
+| `scripts/build-site.js` | Penggabungan HTML, CSS, JavaScript, dan aset publik |
 
-Jalankan setelah build. Tes Python memakai Playwright dan Google Chrome. Sensor ponsel disimulasikan.
+## Publikasi
 
-```sh
-node --test tests/audio.test.js tests/build.test.js tests/spiral.test.js
-python -m pip install playwright
-python test_creator.py
-python test_card.py
-python test_motion.py
-python -m playwright install webkit
-python test_regression.py
-python test_resilience.py
-python test_shared_link.py
-python test_popup_motion.py
-python test_public.py
-python test_personal.py
-python test_language.py
-python test_themes.py
-```
+Edit berkas sumber, lalu jalankan kembali proses build. Untuk domain lain, ubah alamat pada argumen --site. Unggah isi folder dist ke proyek Cloudflare Pages christmas-card melalui Direct Upload. Pastikan index.html berada di akar paket. Push GitHub dan publikasi Cloudflare adalah dua langkah terpisah.
 
-Tes tautan membuka kartu di tab baru, menguji kondisi tanpa data sensor, dan menyimulasikan tab tersembunyi saat animasi amplop berjalan. Tes regresi memeriksa Chrome dan WebKit saat layar diputar, surat panjang digulir, serta hadiah dan rasi dibuka. Pemeriksaan audio memakai Chrome. Tes ketahanan memeriksa akses keyboard, pembatasan browser dan pemulihan setelah kegagalan ekspor PNG. Tambahkan `--live` pada perintah tes regresi untuk memeriksa situs yang sudah terbit.
-
-Lihat [panduan publikasi](HOSTING.md) untuk menyiapkan paket dan memverifikasi situs.
+Sebelum menerbitkan, buat satu kartu di editor, buka tautannya di tab baru, lalu periksa bahasa, tema, animasi, hadiah, surat, dan balasan. Pertahankan nama sepucuk-natal.html di hasil build agar tautan lama tetap berfungsi.

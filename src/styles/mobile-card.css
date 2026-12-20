@@ -1,0 +1,387 @@
+/* Comfortable touch spacing and safe areas, including landscape iPhones. */
+.page-shell {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: max(clamp(17px, 4vw, 56px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(17px, 4vw, 56px), env(safe-area-inset-right, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+dialog {
+  max-height: calc(
+    100svh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
+  max-width: calc(100% - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+
+.gifts {
+  gap: 12px;
+}
+
+.gift-button {
+  position: relative;
+  touch-action: manipulation;
+}
+
+.gift-button[data-opened='true']::after {
+  content: '+';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: 12px;
+  color: var(--gold);
+  text-shadow: 0 0 5px #e4c48b55;
+  pointer-events: none;
+}
+
+.tree-hint {
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 8px;
+}
+
+.scene-dedication {
+  font-size: 11px;
+}
+
+.status-note {
+  font-size: 12px;
+  max-width: 360px;
+  padding: 0 8px;
+  min-height: 0;
+}
+
+.status-note:empty {
+  display: none;
+}
+
+.shake-button {
+  font-size: 12px;
+  padding: 12px 14px;
+  touch-action: manipulation;
+}
+
+.christmas-scene {
+  height: 528px;
+}
+
+.page-shell {
+  overflow: clip;
+}
+
+#cosmos,
+#santa-flight,
+#orbit-lights {
+  transition: opacity 0.6s;
+}
+
+.reading-letter #cosmos {
+  opacity: 0.28;
+}
+
+.reading-letter #snowfall {
+  opacity: 0.15;
+}
+
+.reading-letter #santa-flight {
+  opacity: 0.18;
+}
+
+.reading-letter #orbit-lights {
+  opacity: 0.3;
+}
+
+.reading-letter .tree-halo {
+  opacity: 0.35;
+  animation-play-state: paused;
+}
+
+.reading-letter :is(.tree-art, .gift-button, .planet, .hanging-star) {
+  animation-play-state: paused;
+}
+
+.reading-letter :is(.ornament-motion, #orbit-lights, .star-core),
+.show-constellation .tree-wrap * {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 700px), (pointer: coarse) {
+  .tree-art,
+  #orbit-lights,
+  .tree-halo {
+    animation: none;
+  }
+  #cosmos,
+  #snowfall,
+  #santa-flight,
+  #orbit-lights {
+    transition: none;
+  }
+  .gift-dialog[open] {
+    animation: gift-arrival 0.24s ease-out both;
+  }
+  .gift-dialog[data-gift-kind] #gift-art :is(.gift-bauble, .gift-sparkle) {
+    animation: none;
+  }
+  .gift-dialog[data-gift-kind] #gift-art .gift-sparkle:first-of-type {
+    animation: star-glimmer 2.6s ease-in-out infinite;
+  }
+  .all-gifts .tree-art {
+    animation: none;
+  }
+  .all-gifts .tree-halo {
+    animation: gift-glow 1.6s ease-in-out;
+  }
+  #ascii-tree :not(.glass-ruby, .glass-drop, .glass-diamond) > .ornament-motion {
+    animation: none;
+  }
+  .gift-button:is(.gift-red, .gift-gold, .gift-green) {
+    animation: none;
+    transform: rotate(var(--rest-tilt));
+  }
+}
+
+@media (max-width: 700px) {
+  .christmas-scene {
+    height: 478px;
+  }
+  .tree-hint {
+    font-size: 12px;
+  }
+  .status-note {
+    font-size: 11px;
+  }
+  .scene-dedication {
+    font-size: 10px;
+  }
+  .gifts {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .christmas-scene {
+    height: 448px;
+  }
+  .gifts {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 800px) {
+  .site-header {
+    height: 62px;
+  }
+  .greeting {
+    margin-top: 4px;
+  }
+  .dateline {
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: clamp(44px, 12vw, 52px);
+  }
+  .invitation {
+    margin-top: 5px;
+  }
+}
+
+html.reduce-motion {
+  scroll-behavior: auto;
+}
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html.gentle-scene #ascii-tree .star-core {
+  animation: star-glimmer 6s ease-in-out infinite !important;
+}
+
+html.gentle-scene #ascii-tree :is(.glass-ruby, .glass-drop, .glass-diamond) > .ornament-motion {
+  animation: quiet-swing 7s ease-in-out var(--phase) infinite !important;
+}
+
+@keyframes quiet-swing {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+html.gentle-scene
+  :is(.reading-letter, .scene-idle, .show-constellation)
+  #ascii-tree
+  :is(.ornament-motion, .star-core) {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 700px) {
+  .page-shell {
+    --mobile-tree-line: clamp(6.4px, 1.13svh, 9px);
+  }
+  .site-header {
+    height: 50px;
+  }
+  .greeting {
+    margin-top: 4px;
+  }
+  .dateline {
+    margin-bottom: 7px;
+  }
+  .greeting h1 {
+    font-size: clamp(28px, 8vw, 36px);
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  .christmas-scene {
+    height: calc(35 * var(--mobile-tree-line) + 115px);
+    margin-top: 5px;
+  }
+  .tree-wrap {
+    top: 4px;
+  }
+  #ascii-tree {
+    font-size: clamp(8px, 2.3vw, 10.5px);
+    line-height: var(--mobile-tree-line);
+    min-height: 0;
+  }
+  .gifts {
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .gift {
+    font-size: 9px;
+    line-height: 8px;
+  }
+  .snow-ground {
+    bottom: -2px;
+    max-height: 9px;
+    overflow: hidden;
+  }
+  .tree-hint {
+    margin-top: 3px;
+  }
+  .invitation {
+    margin-top: 3px;
+  }
+  .status-note {
+    margin: 0 0 4px;
+  }
+  .site-footer {
+    margin-top: 3px;
+    padding: 4px 0 7px;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 660px) {
+  .page-shell {
+    --mobile-tree-line: clamp(6px, 1.06svh, 7px);
+  }
+  .site-header {
+    height: 46px;
+  }
+  .greeting h1 {
+    font-size: 27px;
+  }
+  .site-footer {
+    padding-bottom: 3px;
+  }
+}
+
+@media (max-width: 700px) {
+  .dateline {
+    display: none;
+  }
+  .greeting h1 {
+    font-size: clamp(30px, 8.4vw, 40px);
+    letter-spacing: -0.7px;
+    line-height: 1.05;
+  }
+  .greeting-name {
+    margin-top: 0.12em;
+    letter-spacing: 0.035em;
+    font-size: 0.86em;
+  }
+  .christmas-scene {
+    --sleigh-space: min(20vw, 94px);
+    height: calc(35 * var(--mobile-tree-line) + 115px + var(--sleigh-space));
+  }
+  .tree-wrap {
+    top: calc(4px + var(--sleigh-space));
+  }
+  .tree-hint {
+    font: 15px/1.35 var(--serif);
+    color: var(--champagne);
+    text-wrap: balance;
+  }
+  .invitation {
+    min-height: 42px;
+  }
+  .status-note {
+    font: 13px/1.4 var(--serif);
+    color: #b2bfcd;
+    text-wrap: balance;
+  }
+  .gift-dialog {
+    padding: 42px 22px 26px;
+    border-radius: 4px;
+    box-shadow: 0 14px 45px #0007;
+  }
+  .gift-dialog h2 {
+    font-size: 24px;
+    text-wrap: balance;
+    margin-bottom: 12px;
+  }
+  .gift-dialog p {
+    font: 16px/1.45 var(--serif);
+    color: #dbe1e5;
+    text-wrap: balance;
+  }
+  .letter-paper {
+    padding-top: 0;
+  }
+  .letter-topline {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 34px 0 0;
+    background: inherit;
+    font-size: 10px;
+    color: #62634e;
+  }
+  .letter-topline > .close-button {
+    top: 4px;
+    right: -16px;
+  }
+  .reveal-dialog h2 {
+    font-size: 21px;
+    text-wrap: balance;
+  }
+  .gift-button[data-opened='true']::after {
+    content: none;
+  }
+  .letter-paper h2 {
+    font-size: 30px;
+    letter-spacing: -0.7px;
+    margin-bottom: 18px;
+  }
+  .letter-message {
+    line-height: 1.58;
+  }
+  .constellation .quiet-button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .constellation-card {
+    width: 95%;
+  }
+}
