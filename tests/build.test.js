@@ -17,6 +17,11 @@ assert.equal(basic, writes.get('dist/sepucuk-natal.html'));
 assert.ok(!basic.includes('<script src=') && !basic.includes('href="styles.css"'));
 assert.ok(basic.includes('id="reveal-dialog"') && basic.includes('id="name-stars"'));
 assert.ok(writes.has('dist/share-preview.webp'));
+for (const icon of ['favicon.ico', 'favicon.svg', 'favicon-16.png', 'apple-touch-icon.png']) {
+  const rel = icon.startsWith('apple') ? 'apple-touch-icon' : 'icon';
+  assert.ok(basic.includes('rel="' + rel + '" href="' + icon + '"'));
+  assert.deepEqual(writes.get('dist/' + icon), fs.readFileSync(icon));
+}
 const hosted = build(['--site=https://example.invalid/christmas/']);
 assert.ok(hosted.includes('content="https://example.invalid/christmas/share-preview.webp"'));
 assert.ok(hosted.includes('rel="canonical" href="https://example.invalid/christmas/"'));
