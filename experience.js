@@ -2,6 +2,10 @@
   'use strict';
   const ui = window.cardLanguage;
   if (window.writing) return;
+  const css = getComputedStyle(document.documentElement);
+  const color = name => css.getPropertyValue('--' + name).trim();
+  const stars = color('star-rgb');
+  const starColor = alpha => 'rgba(' + stars + ',' + alpha + ')';
   const compact = window.matchMedia('(max-width:700px), (pointer:coarse)');
   const reduced = window.cardMotion;
   const scene = document.querySelector('.christmas-scene');
@@ -99,15 +103,15 @@
   }
   function paintStars(ctx, visible, now, still, start = 0) {
     ctx.lineWidth = .45;
-    ctx.strokeStyle = 'rgba(220,199,151,.23)';
-    if (still) ctx.fillStyle = 'rgba(248,224,177,.85)';
+    ctx.strokeStyle = starColor(.23);
+    if (still) ctx.fillStyle = starColor(.85);
     for (let index = start; index < visible; index++) {
       const point = namePoints[index];
       const previousPoint = namePoints[index - 1];
       if (previousPoint && Math.hypot(point.x - previousPoint.x, point.y - previousPoint.y) < 3) {
         ctx.beginPath(); ctx.moveTo(previousPoint.x, previousPoint.y); ctx.lineTo(point.x, point.y); ctx.stroke();
       }
-      if (!still) ctx.fillStyle = `rgba(248,224,177,${.6 + Math.sin(now * .0011 + point.phase) * .25})`;
+      if (!still) ctx.fillStyle = starColor(.6 + Math.sin(now * .0011 + point.phase) * .25);
       ctx.beginPath(); ctx.arc(point.x, point.y, index % 13 === 0 ? 1.22 : .73, 0, Math.PI * 2); ctx.fill();
     }
   }
@@ -120,12 +124,12 @@
     // Trace a faint baseline for small strokes that fall between star samples.
     // Mobile draws it once, after the reveal, instead of on every frame.
     if (compact.matches && !reduced.matches) {
-      if (progress === 1 && paintedPoints < namePoints.length) traceName(nameContext, 'rgba(243,222,173,.44)');
+      if (progress === 1 && paintedPoints < namePoints.length) traceName(nameContext, starColor(.44));
       paintStars(nameContext, visible, now, true, paintedPoints);
       paintedPoints = visible;
     } else {
       nameContext.clearRect(0, 0, nameWidth, nameHeight);
-      traceName(nameContext, 'rgba(243,222,173,' + (.44 * progress) + ')');
+      traceName(nameContext, starColor(.44 * progress));
       paintStars(nameContext, visible, now, reduced.matches);
       paintedPoints = 0;
     }
@@ -166,24 +170,24 @@
       ui.text(saveNote, 'Gambar belum siap. Coba simpan lagi.');
       return;
     }
-    ink.fillStyle = '#080e19'; ink.fillRect(0, 0, 900, 1200);
-    ink.strokeStyle = '#786950'; ink.strokeRect(42, 42, 816, 1116);
-    ink.fillStyle = '#9aaab7'; ink.font = '18px monospace';
+    ink.fillStyle = color('night'); ink.fillRect(0, 0, 900, 1200);
+    ink.strokeStyle = color('print-frame'); ink.strokeRect(42, 42, 816, 1116);
+    ink.fillStyle = color('print-dots'); ink.font = '18px monospace';
     for (let i = 0; i < 150; i++) {
       const x = 60 + i * 137 % 780, y = 80 + i * 197 % 1040;
       if (Math.abs(x - 450) > 355 || (y > 410 && y < 1020 && Math.abs(x - 450) > 310)) ink.fillText(['.', '+', '*'][i % 3], x, y);
     }
-    ink.textAlign = 'center'; ink.fillStyle = '#eddbb9';
+    ink.textAlign = 'center'; ink.fillStyle = color('print-text');
     ink.font = 'italic 54px Georgia'; ink.fillText('Merry Christmas,', 450, 165);
     const xs = namePoints.map(point => point.x), ys = namePoints.map(point => point.y);
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
     const scale = Math.min(680 / Math.max(1, right-left), 152 / Math.max(1, bottom-top));
     ink.save(); ink.translate(450, 295); ink.scale(scale, scale);
     ink.translate(-(left+right)/2, -(top+bottom)/2);
-    traceName(ink, 'rgba(243,222,173,.44)');
+    traceName(ink, starColor(.44));
     paintStars(ink, namePoints.length, 0, true); ink.restore();
     paintTree(ink, 450, 450);
-    ink.fillStyle = '#eddbb9';
+    ink.fillStyle = color('print-text');
     ink.font = '28px Georgia'; ink.fillText(ui.t('25 Desember'), 450, 1095);
     const download = document.createElement('a');
     download.download = (document.documentElement.lang === 'en' ? 'Constellation-' : 'Rasi-') + nameText.replace(/[^\p{L}\p{N}-]+/gu, '-') + '.png';
@@ -252,7 +256,7 @@
           particle.x = particle.startX + (particle.destination.x - particle.startX) * ease + Math.sin(progress * Math.PI) * particle.vx;
           particle.y = particle.startY + (particle.destination.y - particle.startY) * ease + Math.sin(progress * Math.PI) * particle.vy * .35;
         } else { particle.x += particle.vx * delta; particle.y += particle.vy * delta; particle.vy += 35 * delta; }
-        context.fillStyle = `rgba(246,216,158,${1 - progress})`;
+        context.fillStyle = starColor(1 - progress);
         context.fillText(particle.glyph, particle.x, particle.y);
       }
     }

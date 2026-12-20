@@ -8,6 +8,15 @@
   const base = baseUrl.href;
   const hasContent = value => /[^\s\p{Cf}\p{Cc}]/u.test(value);
   const fallback = 'Sahabatku';
+  const themes = ['midnight', 'golden', 'snow'];
+  const root = document.documentElement;
+  function setTheme(theme) {
+    if (root.dataset.theme === theme) return;
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(root).getPropertyValue('--night').trim();
+    document.dispatchEvent(new Event('card-theme'));
+  }
   const publicBase = location.protocol === 'file:' ? document.querySelector('link[rel=canonical]')?.href || base : base;
   const sample = new URLSearchParams(location.search).get('to')?.trim().slice(0, 60);
 
@@ -27,21 +36,25 @@
   const validName = name => name.length <= 60 && !/[\r\n]/.test(name);
   function makeLink({recipient, message, sender, wish}) {
     // Freeze the editor choices at creation, including for QR and native share.
-    return publicBase + '#k3.' + pack([
+    const data = [
       recipient, message, sender, wish, document.documentElement.lang,
       window.cardAudioMuted() ? 'muted' : 'music', window.cardMotion.setting
-    ]);
+    ];
+    // Keep the original format for the classic palette.
+    if (root.dataset.theme === 'midnight') return publicBase + '#k3.' + pack(data);
+    return publicBase + '#k4.' + pack([...data, root.dataset.theme]);
   }
   function readCard(hash) {
     if (!hash) return sample ? {recipient: sample, message: 'Semoga Natalmu hangat dan penuh tawa.', sender: ''} : null;
-    const data = unpack(hash, 'k1', 3) || unpack(hash, 'k2', 4) || unpack(hash, 'k3', 7);
+    const data = unpack(hash, 'k1', 3) || unpack(hash, 'k2', 4) || unpack(hash, 'k3', 7) || unpack(hash, 'k4', 8);
     if (!data) return null;
-    const [recipient, message, sender, wish = '', lang, audio, motion] = data;
-    if (data.length === 7 && (!['id','en'].includes(lang) || !['muted','music'].includes(audio) ||
+    const [recipient, message, sender, wish = '', lang, audio, motion, theme = 'midnight'] = data;
+    if (!themes.includes(theme)) return null;
+    if (data.length >= 7 && (!['id','en'].includes(lang) || !['muted','music'].includes(audio) ||
         !['auto','reduce'].includes(motion))) return null;
     if (!validName(recipient) || !validName(sender) || !hasContent(recipient) || !hasContent(message) ||
         message.length > 4000 || wish.length > 80 || /[\r\n]/.test(wish)) return null;
-    window.cardSettings = lang ? {lang, audio, motion} : null;
+    window.cardSettings = lang ? {lang, audio, motion, theme} : null;
     return {recipient, message, sender, wish};
   }
   function showName(name) {
@@ -62,6 +75,7 @@
   window.writing = !window.christmasLetter;
   if (!window.writing) {
     document.querySelector('.site-header').remove();
+    setTheme(window.cardSettings?.theme || 'midnight');
     ui.forCard(window.cardSettings?.lang);
     // Lay out the real name before the scene measures its flight path.
     window.renderLetter(window.christmasLetter);
@@ -72,7 +86,9 @@
       byId('hidden-wish').dir = 'auto';
     }
     if (hasContent(sender)) {
-      byId('reply').href = base + '#r2.' + pack([sender, recipient, document.documentElement.lang]);
+      const names = [sender, recipient, root.lang];
+      byId('reply').href = root.dataset.theme === 'midnight'
+        ? base + '#r2.' + pack(names) : base + '#r3.' + pack([...names, root.dataset.theme]);
       byId('reply').hidden = false;
     }
     return;
@@ -84,17 +100,39 @@
   cover.prepend(document.querySelector('.site-header'));
   cover.querySelector('#greeting-title').setAttribute('aria-hidden', 'true');
   cover.after(byId('stationery').content);
-  const reply = unpack(location.hash, 'r1', 2) || unpack(location.hash, 'r2', 3);
+  const reply = unpack(location.hash, 'r1', 2) || unpack(location.hash, 'r2', 3) || unpack(location.hash, 'r3', 4);
   const replying = reply && reply.slice(0, 2).every(v => validName(v) && hasContent(v)) &&
-    (reply.length === 2 || ['id', 'en'].includes(reply[2]));
+    (reply.length === 2 || ['id', 'en'].includes(reply[2])) &&
+    (reply.length < 4 || themes.includes(reply[3]));
   byId('invalid-card').hidden = !location.hash || replying;
   if (replying) {
-    ui.forReply(reply[2]);
+    ui.forReply(history.state?.replyLanguage || reply[2]);
     ui.text(byId('write-title'), 'Balas kartu');
     byId('to').value = reply[0];
     byId('from').value = reply[1];
     ui.text(byId('studio').querySelector('.intro'), 'Buat tautan lalu kirim sendiri.');
   }
+  // Keep settings local to this draft, even with several editor tabs open.
+  const picker = byId('themes');
+  const initialTheme = themes.includes(history.state?.theme) ? history.state.theme :
+    (replying && reply[3]) || 'midnight';
+  function restoreTheme(theme) {
+    picker.querySelector('input[value="' + theme + '"]').checked = true;
+    setTheme(theme);
+  }
+  restoreTheme(initialTheme);
+  function rememberSettings() {
+    const state = {...history.state, theme:root.dataset.theme};
+    if (replying) state.replyLanguage = root.lang;
+    try { history.replaceState(state, ''); } catch { /* The link still includes the current settings. */ }
+  }
+  picker.addEventListener('change', event => {
+    if (!themes.includes(event.target.value)) return;
+    setTheme(event.target.value);
+    rememberSettings();
+  });
+  window.addEventListener('pageshow', () => restoreTheme(root.dataset.theme));
+  if (replying) document.addEventListener('card-language', rememberSettings);
   const star = byId('star-note');
   const form = byId('compose');
   const to = byId('to'), message = byId('message'), from = byId('from');

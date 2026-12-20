@@ -37,6 +37,12 @@
         <h1 id="write-title">Tulis surat Natal</h1>
         <p class="intro">Bagikan lewat satu tautan.</p>
         <p id="invalid-card" role="alert" hidden>Tautan kartu tidak lengkap atau rusak. Minta pengirim menyalin ulang seluruh tautan.</p>
+        <fieldset id="themes">
+          <legend class="sr-only">Tema Natal</legend>
+          <label><input type="radio" name="theme" value="midnight" checked><span>Malam</span></label>
+          <label><input type="radio" name="theme" value="golden"><span>Emas</span></label>
+          <label><input type="radio" name="theme" value="snow"><span>Salju</span></label>
+        </fieldset>
         <label for="to">Untuk</label>
         <input id="to" required maxlength="60" autocomplete="off" placeholder="Nama penerima" dir="auto">
         <div class="message-label">

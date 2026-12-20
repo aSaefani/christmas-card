@@ -87,7 +87,7 @@ h1{font:normal clamp(44px,5.2vw,70px)/1.02 var(--serif);letter-spacing:-2.5px;ma
 .tree-halo{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:440px;height:340px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 32% 28% at 50% 28%,#f6d8992b,transparent),radial-gradient(ellipse 50% 48% at 50% 52%,#427f6440,transparent)}
 pre{font-family:var(--mono);font-variant-ligatures:none;user-select:none;font-weight:400}
 #ascii-tree{font-size:12px;line-height:11px;letter-spacing:1.2px;margin:0 auto;white-space:pre;color:#73a891;min-height:352px;text-align:center;transform-origin:center bottom}
-.needle{color:#6f9d83}.needle-dark{color:#507860}.needle-bright{color:#a1c7a7}.tree-edge{color:#b3cba9}.trunk{color:#d0b17c}
+.needle{color:var(--needle,#6f9d83)}.needle-dark{color:var(--deep,#507860)}.needle-bright{color:var(--tip,#a1c7a7)}.tree-edge{color:var(--edge,#b3cba9)}.trunk{color:var(--bark,#d0b17c)}
 .star{color:#ffe2a4;text-shadow:0 0 12px #e6ba77b0,0 0 26px #e6ba7755}
 .ornament-gold{color:#f2cd89;text-shadow:0 0 8px #f9c76d80;animation:twinkle 4s ease-in-out infinite}
 .ornament-red{color:#f29392;text-shadow:0 0 7px #f8786c80;animation:twinkle 5s 1s ease-in-out infinite}
@@ -176,15 +176,15 @@ body[data-reveal="letter"] .letter-dialog[open] .letter-paper{animation:paper-se
 .gift-button:is(:hover,:focus-visible,:active){filter:brightness(1.2);translate:0 -4px}
 .gift-button:is(:hover,:focus-visible,:active) .gift::first-line{color:var(--ivory);text-shadow:0 0 7px #e4c48b80}
 .gift-button .gift{color:inherit;animation:none;transform:none}
-.gift-button.gift-red{color:#d28b8c;--rest-tilt:-5deg;animation:gift-rock 7.8s ease-in-out -1.3s infinite}
-.gift-button.gift-gold{color:#d6bd87;--rest-tilt:0deg;animation:gift-rock 10.6s ease-in-out -5.6s infinite}
-.gift-button.gift-green{color:#8bbbf1;--rest-tilt:5deg;animation:gift-rock 9.2s ease-in-out -3.7s infinite}
+.gift-button.gift-red{color:var(--cranberry,#d28b8c);--rest-tilt:-5deg;animation:gift-rock 7.8s ease-in-out -1.3s infinite}
+.gift-button.gift-gold{color:var(--ribbon,#d6bd87);--rest-tilt:0deg;animation:gift-rock 10.6s ease-in-out -5.6s infinite}
+.gift-button.gift-green{color:var(--azure,#8bbbf1);--rest-tilt:5deg;animation:gift-rock 9.2s ease-in-out -3.7s infinite}
 .ornament-ice{color:#8bbbf1}
-.branch-snow{color:#c2ddda}
-.ornament-hook{color:#cebf93}
-.bauble-red{color:#f29a99}
-.bauble-gold{color:#f1d287}
-.bauble-ice{color:#b4d9ff}
+.branch-snow{color:var(--snow-branch,#c2ddda)}
+.ornament-hook{color:var(--bark,#cebf93)}
+.bauble-red{color:var(--cranberry,#f29a99)}
+.bauble-gold{color:var(--ribbon,#f1d287)}
+.bauble-ice{color:var(--azure,#b4d9ff)}
 #ascii-tree .star{color:#ffe4a0;text-shadow:0 0 5px #ffcf77b0,0 0 16px #e6ba7760}
 #ascii-tree .star-core{position:relative;filter:brightness(var(--star-tilt,1));color:#fffaf0;text-shadow:0 0 4px #fff1c9,0 0 10px #efc477,0 0 20px #f7d390}
 #ascii-tree .star-core::before{content:"";position:absolute;left:50%;top:50%;width:min(24vw,130px);height:68px;transform:translate(-50%,-44%);background:radial-gradient(ellipse,#ffe6aa42 0%,#efc47822 36%,transparent 72%);pointer-events:none}
@@ -311,7 +311,7 @@ body[data-reveal="gathering"] #ascii-tree .star-core{animation:crown-charge .18s
 #ascii-tree .star-core{animation:star-glimmer 6.8s ease-in-out -2s infinite}
 .ornament-motion{display:inline-block;transform-origin:50% -3px;animation:ornament-swing var(--swing-duration) ease-in-out var(--phase) infinite}
 .bauble-red,.bauble-gold,.bauble-ice{font-weight:bold;text-shadow:0 0 3px currentColor,0 0 6px currentColor}
-.glass-ruby{color:#ff888e}.glass-diamond{color:#ffdc8d}.glass-drop{color:#bdeaff}
+.glass-ruby{color:var(--cranberry,#ff888e)}.glass-diamond{color:var(--ribbon,#ffdc8d)}.glass-drop{color:var(--azure,#bdeaff)}
 :is(.glass-ruby,.glass-diamond,.glass-drop) .ornament-motion{position:relative}
 :is(.glass-ruby,.glass-diamond,.glass-drop) .ornament-motion::before{content:"";position:absolute;top:18%;left:24%;width:2px;height:2px;border-radius:50%;background:#fff5d8;opacity:.45;transition:opacity .18s}
 .reflecting .ornament-motion::before{opacity:1;box-shadow:0 0 4px #fff3d2}
@@ -459,7 +459,6 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .writing .tree-wrap{top:0}
 #studio{position:relative;z-index:5;min-width:0}
 #compose,#sharing{
-  --ink:#213f35;--soft:#5a6659;--line:#bab499;--paper:#f6efdd;
   color-scheme:light;color:var(--ink);background-color:var(--paper);
   background-image:repeating-linear-gradient(7deg,#69451905 0 1px,transparent 1px 4px),linear-gradient(100deg,#a38c5320,transparent 35%,#fff6dc33);
   padding:clamp(28px,3.2vw,46px);border-radius:4px;
@@ -692,3 +691,104 @@ html[lang="en"] #write-title{max-width:78%}
   .constellation .quiet-button{padding:0 5px;font-size:11px}
   .reveal-dialog{height:min(355px,100svh - 42px);overflow:visible}
 }
+
+/* A single row of ink samples. Native radios keep arrow-key navigation. */
+#themes{
+  display:flex;justify-content:space-between;align-items:center;min-width:0;
+  padding:0;margin:-10px 0 18px;border:0;border-bottom:1px solid var(--line)
+}
+#themes label{position:relative;cursor:pointer;margin:0}
+#themes input{position:absolute;width:1px;height:1px;padding:0;margin:0;clip-path:inset(50%);overflow:hidden}
+#themes span{
+  display:flex;gap:7px;align-items:center;justify-content:center;min-height:46px;
+  padding:0 3px;color:var(--soft);font:500 13px system-ui,sans-serif
+}
+#themes span::before{
+  content:"";width:17px;height:17px;border-radius:50%;border:1px solid #1f353b35;
+  background:linear-gradient(135deg,#10223a 60%,#91b89e 61%)
+}
+#themes [value=golden]+span::before{background:linear-gradient(135deg,#651d22 60%,#edbd60 61%)}
+#themes [value=snow]+span::before{background:linear-gradient(135deg,#e3f3fc 60%,#3a7191 61%)}
+#themes :checked+span{color:var(--ink);box-shadow:0 2px var(--ink);font-weight:650}
+#themes :checked+span::before{outline:1px solid var(--ink);outline-offset:2px}
+#themes :focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:380px){#themes span{font-size:12px;gap:6px}#themes{margin-bottom:13px}}
+
+/* The canvas renderers read these pigments once per theme change. */
+:root{
+  --ink:#213f35;--soft:#5a6659;--line:#bab499;--paper:#f6efdd;
+  --orbit-a:#f2d494;--orbit-b:#a5dfd1;--snowfall:#e4f2ff;--sky-stars:#b9cade;
+  --star-rgb:248,224,177;--print-text:#eddbb9;--print-frame:#786950;--print-dots:#9aaab7
+}
+:root[data-theme=golden]{
+  --night:#260e16;--ivory:#fff2d5;--champagne:#fff0bc;--gold:#ffd17a;--muted:#e0beb3;
+  --orbit-a:#ffe4ac;--orbit-b:#ffb34b;--snowfall:#fff0c2;--sky-stars:#ffce81;
+  --star-rgb:255,206,104;--print-text:#ffdfa2;--print-frame:#b68956;--print-dots:#ecc382;
+  --ink:#70272b;--soft:#73503b;--line:#c9ac7f;--paper:#fff1d5;--stamp:#8f3523;
+  --panel:#421921;--panel-edge:#dda55b;--snow-branch:#fff2ce;
+  --needle:#c59253;--deep:#976235;--tip:#f7d083;--edge:#f6dca4;--bark:#d8ac6e;
+  --cranberry:#ff9296;--ribbon:#ffda7f;--azure:#a9dfea;--falloff:#49161a
+}
+:root[data-theme=snow]{
+  color-scheme:light;--night:#e8f3fa;--ivory:#163b53;--champagne:#234e6a;--gold:#834034;
+  --muted:#406177;--orbit-a:#933827;--orbit-b:#255392;--snowfall:#679aba;--sky-stars:#2c6182;
+  --star-rgb:30,75,108;--print-text:#173d59;--print-frame:#84a8bd;--print-dots:#60829a;
+  --ink:#154961;--soft:#446275;--line:#adc5d1;--paper:#fcfdff;--stamp:#325d83;
+  --panel:#e3eff7;--panel-edge:#94b7ca;--snow-branch:#568ca2;
+  --needle:#154c4a;--deep:#0d3544;--tip:#29625f;--edge:#154562;--bark:#764230;
+  --cranberry:#ab2b40;--ribbon:#935311;--azure:#154d91;--falloff:#cfdfed
+}
+[data-theme=golden] body::before{
+  background:radial-gradient(ellipse at 50% 42%,#79312095,transparent 68%),
+    linear-gradient(160deg,#70272b80,transparent 53%,#52201480)
+}
+[data-theme=golden] .vignette{background:radial-gradient(ellipse at center,transparent 40%,#150309a3)}
+[data-theme=golden] .tree-halo{background:radial-gradient(ellipse closest-side,#e9954033,transparent)}
+[data-theme=snow] body::before{
+  background:radial-gradient(ellipse at 50% 51%,#fffffffa,transparent 73%),
+    linear-gradient(#bcd9eb77,transparent 40%,#fff 93%)
+}
+[data-theme=snow] .vignette{background:radial-gradient(ellipse at center,transparent 54%,#719dbc30)}
+[data-theme=snow] .tree-halo{background:radial-gradient(ellipse closest-side,#75b5d42e,transparent)}
+[data-theme=snow] :is(.tree-wrap,.gifts)::before{background:radial-gradient(ellipse,#3457753b,transparent 69%)}
+[data-theme=snow] .greeting h1,[data-theme=snow] .star,[data-theme=snow] #wish-star{text-shadow:none}
+[data-theme=snow] .greeting-name{background:none;color:var(--gold)}
+[data-theme=snow] .tree-art,[data-theme=snow] .gift{font-weight:700}
+[data-theme=snow] .tree-art .ornament-hook{color:#805134}
+[data-theme=snow] .tree-art :is(.bauble-ice,.bauble-gold,.bauble-red){-webkit-text-stroke:.25px currentColor}
+[data-theme=snow] #wish-star:active{color:var(--gold)}
+[data-theme=snow] #ascii-tree .star{color:#a55314;text-shadow:0 0 6px #e6a03566}
+[data-theme=snow] #ascii-tree .star-core{color:#93441a;text-shadow:0 0 3px #ffcf70}
+[data-theme=snow] .tree-art :is(.bauble-red,.bauble-gold,.bauble-ice){text-shadow:0 0 3px #fff}
+[data-theme=snow] .language button{color:#345368}
+[data-theme=snow] .language button[aria-pressed=true]{color:var(--gold)}
+[data-theme=snow] .hanging-star{color:#406b857d}
+[data-theme=snow] .snow-ground{color:#5785a1}
+[data-theme=snow] #wish-hint,[data-theme=snow] .status-note{color:var(--muted)}
+[data-theme=snow] .constellation-card{--corner:linear-gradient(#658ea5,#658ea5)}
+[data-theme=snow] .reveal-dialog{--ivory:#f5f9ff;--muted:#d3e7ff}
+[data-theme=snow] .gift-dialog{--gift-ink:#285671;--ice:#28678d;--ruby:#aa3145}
+[data-theme=snow] .gift-dialog .gift-sparkle{color:#8c4f0e;text-shadow:none;animation-name:star-glimmer}
+[data-theme=snow] #gift-art .rudolph-nose{color:#9f1627}
+[data-theme=snow] .gift-dialog #gift-art::after{opacity:.35}
+[data-theme=snow] .envelope-body,[data-theme=snow] .envelope-flap{color:#d1ebfa;background:#1a3346}
+[data-theme=golden] :is(.envelope-body,.envelope-flap,.envelope-sheet){background:#341119}
+[data-theme=golden] .gift-dialog{--gift-ink:#ffde99}
+@media(min-width:921px){
+  :is([data-theme=snow],[data-theme=golden]) .sound-toggle{background:var(--panel);border-color:var(--panel-edge);color:var(--ivory)}
+}
+:is([data-theme=snow],[data-theme=golden]) .gift-dialog{
+  background:linear-gradient(158deg,var(--panel),var(--falloff));border-color:var(--panel-edge);color:var(--ivory)
+}
+:is([data-theme=snow],[data-theme=golden]) #gift-dialog{box-shadow:inset 0 0 0 4px var(--panel),inset 0 0 0 5px var(--panel-edge),0 16px 40px #0b142736}
+:is([data-theme=snow],[data-theme=golden]) #gift-dialog .dialog-bar{background:var(--panel)}
+:is([data-theme=snow],[data-theme=golden]) #gift-message{color:var(--ivory)}
+:is([data-theme=snow],[data-theme=golden]) :is(#compose,#sharing,.letter-paper){
+  background-color:var(--paper);background-image:repeating-linear-gradient(8deg,#52758105 0 1px,transparent 1px 4px);
+  box-shadow:0 12px 42px #183a5324
+}
+:is([data-theme=snow],[data-theme=golden]) :is(#studio .paper-link,#studio summary,#sharing .dialog-sound,.letter-dialog .dialog-sound,#star-text,#reply,.letter-paper h2,.letter-signoff p,.letter-message){color:var(--ink)}
+:is([data-theme=snow],[data-theme=golden]) #studio :is(input,textarea)::placeholder{color:var(--soft)}
+:is([data-theme=snow],[data-theme=golden]) :is(.letter-topline,.letter-salutation,.letter-signoff,.letter-bottom,.letter-topline .close-button){color:var(--soft)}
+:is([data-theme=snow],[data-theme=golden]) .postmark{color:var(--stamp)}
+:is([data-theme=snow],[data-theme=golden]) .compose-actions .pine:hover{background:var(--ink);filter:brightness(1.15)}

@@ -16,6 +16,7 @@ for (const [width, line, character] of [[286, 6.02, 5.2], [342, 9.8, 6.95], [530
     fillText(glyph, x, y) { marks.push({ glyph, x, y, alpha: this.globalAlpha }); }
   };
   const sandbox = {
+    palette: {orbitA:'#f2d494', orbitB:'#a5dfd1'},
     orbitContext: context, orbitWidth: width, orbitHeight: line * 35, orbitLine: line, orbitCharacter: character,
     glass: [], crown: { length: 7 }, crownCenterRow: 3, gatheringSince: null
   };

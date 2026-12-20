@@ -82,7 +82,11 @@ window.ChristmasFlight = (() => {
    (_____________________________)
 `.trimEnd().split('\n').slice(1);
 
-  const colors = {
+  const frosted = document.documentElement.dataset.theme === 'snow';
+  const colors = frosted ? {
+    gold:'#89451c', green:'#23604c', shade:'#153b44', snow:'#2f5d7a',
+    red:'#a41230', blue:'#2b658a', deer:'#793b26', sled:'#87223e'
+  } : {
     gold:'#ffe0a1', green:'#68bb8e', shade:'#387e68', snow:'#eaf2ff',
     red:'#f57479', blue:'#8bbbf1', deer:'#e2b080', sled:'#ce515f'
   };
@@ -100,7 +104,7 @@ window.ChristmasFlight = (() => {
       const bits = ch.codePointAt(0)-0x2800;
       if (!bits) return;
       const redHat = y<4 || (y<20 && x<24 && x<17+y*.25);
-      ink.fillStyle = redHat ? '#ff777b' : '#fff0d8';
+      ink.fillStyle = frosted ? (redHat ? colors.red : colors.snow) : (redHat ? '#ff777b' : '#fff0d8');
       for (let col=0;col<2;col++) {
         for (let dot=0;dot<4;dot++) {
           if (!(bits & (1<<dotBits[col][dot]))) continue;
@@ -209,7 +213,7 @@ window.ChristmasFlight = (() => {
       sprite(deer,0,-10+lift,8,11,(ch,j,i) => {
         if(j===5 && i===noseColumn) return '#ff616e';
         if(j===5 && ch==='o') return '#fff3dc';
-        return j<5 ? colors.gold : lead ? colors.deer : '#caa385';
+        return j<5 ? colors.gold : lead || frosted ? colors.deer : '#caa385';
       });
       ctx.font = '13px Consolas, monospace';
       glyph('@',noseX-4,noseY+4,'#ff616e');

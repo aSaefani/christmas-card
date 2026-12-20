@@ -10,9 +10,15 @@ Penerima bisa membuka surat dengan menggoyangkan ponsel tiga kali, memilih **Buk
 
 Pilih **ID / EN** di bagian atas editor. Bahasa awal mengikuti browser. Saat **Buat tautan** ditekan, tautan dan QR menyertakan bahasa, pengaturan musik dan pilihan pengurangan gerak. Pilihan ini tetap berlaku meski pengirim membuat kartu lain. Nama, isi surat dan pesan bintang tetap sesuai tulisan pengirim. Kartu lama tanpa pengaturan memakai bahasa perangkat atau pilihan yang sudah tersimpan.
 
-Tautan baru memakai format `#k3.`. Kartu balasan membuka editor dengan bahasa kartu asal dan kedua nama ditukar. Penerima yang memakai mode kurangi gerak di perangkatnya tetap dilindungi. Browser dapat menunda pemutaran musik hingga layar disentuh.
+Tautan tema Malam tetap memakai format `#k3.`. Tema Emas dan Salju memakai `#k4.`. Kartu balasan membuka editor dengan bahasa kartu asal dan kedua nama ditukar. Penerima yang memakai mode kurangi gerak di perangkatnya tetap dilindungi. Browser dapat menunda pemutaran musik hingga layar disentuh.
 
 Choose **EN** in the editor before creating a link. The recipient sees the card in English without the editor menu. Personal letters and star messages stay in the language they were written in.
+
+## Tema Natal
+
+Pilih **Malam**, **Emas**, atau **Salju** di bawah judul formulir. Pilihan langsung terlihat pada pohon dan kertas surat. Setiap tab editor menyimpan pilihannya sendiri selama riwayat halaman tersedia. Tautan dan QR mengikuti tema saat dibuat. Untuk mengubah kartu yang sudah dibagikan, buat tautan baru.
+
+Tema juga berlaku untuk hadiah, rasi nama, unduhan PNG, dan tampilan awal balasan. Tema Malam adalah tampilan asli untuk kartu lama. Penerima tidak melihat pemilih tema.
 
 ## Menulis dan membalas
 
@@ -63,6 +69,7 @@ python test_shared_link.py
 python test_popup_motion.py
 python test_public.py
 python test_language.py
+python test_themes.py
 ```
 
 Tes tautan membuka kartu di tab baru, menguji kondisi tanpa data sensor, dan menyimulasikan tab tersembunyi saat animasi amplop berjalan. Tes regresi memeriksa Chrome dan WebKit saat layar diputar, surat panjang digulir, serta hadiah dan rasi dibuka. Pemeriksaan audio memakai Chrome. Tes ketahanan memeriksa akses keyboard, pembatasan browser dan pemulihan setelah kegagalan ekspor PNG. Tambahkan `--live` pada perintah tes regresi untuk memeriksa situs yang sudah terbit.

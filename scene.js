@@ -1,6 +1,14 @@
 (() => {
   'use strict';
   const tree = document.getElementById('ascii-tree');
+  // Read colors on theme changes, never inside an animation frame.
+  function getPalette() {
+    const css = getComputedStyle(document.documentElement);
+    const color = name => css.getPropertyValue('--' + name).trim();
+    return { orbitA: color('orbit-a'), orbitB: color('orbit-b'), snow: color('snowfall'),
+      stars: color('sky-stars'), classic: document.documentElement.dataset.theme === 'midnight' };
+  }
+  let palette = getPalette();
   const width = 49;
   const rows = [];
   let seed = 2512;
@@ -136,7 +144,7 @@
       depth: gather > 0 ? 1 : depth,
       alpha: (.7 + sparkle * .3) * fade * (1-pull*.65),
       size: (orbitWidth < 400 ? 10 : 12) * (.86 + (depth + 1) * .1),
-      color: phase < .5 ? '#f2d494' : '#a5dfd1',
+      color: phase < .5 ? palette.orbitA : palette.orbitB,
       glyph: index % 6 === 0 ? 'o' : index % 3 === 0 ? '+' : '*'
     };
     });
@@ -278,6 +286,11 @@
       const ink = image.getContext('2d');
       ink.setTransform(flight.getTransform());
       art.draw(ink, pose * 155, wakeWidth * scale, 41 * scale, scale);
+      // Deepen the tiny strokes once per cached pose on light paper.
+      if (document.documentElement.dataset.theme === 'snow') {
+        ink.resetTransform();
+        ink.drawImage(image, 0, 0);
+      }
       poses[pose] = image;
     }
     flight.save();
@@ -299,7 +312,7 @@
   function drawSnow() {
     flakes.clearRect(0, 0, w, h);
     if (paused) return;
-    flakes.fillStyle = '#e4f2ff';
+    flakes.fillStyle = palette.snow;
     for (const flake of snowflakes) {
       const y = (flake.y + elapsed * flake.speed) % (h + 10) - 5;
       const x = flake.x + 9 * Math.sin(elapsed * .6 + flake.y);
@@ -340,7 +353,7 @@
     for (const {x, y, ink, alpha, art} of skyMotifs) {
       const width = Math.max(...art.map(line => line.length)) * advance;
       const left = Math.max(4, Math.min(w-width-4, w*x-width/2));
-      skyContext.fillStyle = ink;
+      skyContext.fillStyle = palette.classic ? ink : palette.stars;
       skyContext.globalAlpha = alpha * (h*y < titleBottom + 12 ? .25 : .85);
       art.forEach((line,i) => skyContext.fillText(line,left,h*y+i*(size+1)));
     }
@@ -351,6 +364,7 @@
     const visibility = new IntersectionObserver(entries => { treeVisible = entries[0].isIntersecting; }, { rootMargin: '100px' });
     visibility.observe(document.querySelector('.christmas-scene'));
   }
+  let skyStars = [];
   function resize() {
     if (w === window.innerWidth && h === window.innerHeight && sky.width === Math.round(w * Math.min(window.devicePixelRatio || 1, 1.5))) return;
     w = window.innerWidth; h = window.innerHeight;
@@ -362,25 +376,35 @@
       x: random() * w, y: random() * h, speed: 21 + random() * 25,
       r: .65 + random() * 1.15, alpha: .32 + random() * .58
     }));
-    const skyStars = Array.from({ length: Math.min(190, Math.floor(w * h / 5500)) }, () => ({ x: random() * w, y: random() * h, glyph: random() > .85 ? '+' : '.', size: 7 + random() * 7, phase: random() * 6.28, alpha: .12 + random() * .45 }));
+    skyStars = Array.from({ length: Math.min(190, Math.floor(w * h / 5500)) }, () => ({ x: random() * w, y: random() * h, glyph: random() > .85 ? '+' : '.', size: 7 + random() * 7, phase: random() * 6.28, alpha: .12 + random() * .45 }));
     skyContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+    paintSky();
+    sizeFlight(); sizeOrbits(); maskTree(Math.round(parallax.x * 7), Math.round(parallax.y * 5)); draw();
+  }
+  function paintSky() {
+    skyContext.clearRect(0, 0, w, h);
     skyContext.textAlign = 'center'; skyContext.textBaseline = 'middle';
-    skyContext.fillStyle = '#b9cade';
+    skyContext.fillStyle = palette.stars;
     skyStars.forEach(star => {
       skyContext.font = `${star.size}px monospace`;
       skyContext.globalAlpha = star.alpha * .78;
       skyContext.fillText(star.glyph, star.x, star.y);
     });
     skyContext.font = '8px monospace';
-    skyContext.fillStyle = '#8e9bb8';
+    skyContext.fillStyle = palette.classic ? '#8e9bb8' : palette.stars;
     for (let i = 0; i < 75; i++) {
       const x = (i * 127.3) % w;
       skyContext.globalAlpha = .06 + (i % 4) * .015;
       skyContext.fillText('.', x, h * (.25 + (x / w) * .35) + Math.sin(i * 5.1) * 110);
     }
     decorateSky();
-    sizeFlight(); sizeOrbits(); maskTree(Math.round(parallax.x * 7), Math.round(parallax.y * 5)); draw();
+    skyContext.globalAlpha = 1;
   }
+  document.addEventListener('card-theme', () => {
+    palette = getPalette();
+    paintSky();
+    draw();
+  });
   function draw() {
     drawFlight(elapsed);
     if (treeVisible && !constellationVisible) drawOrbits(elapsed);
