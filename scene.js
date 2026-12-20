@@ -270,14 +270,16 @@
     let x = margin + travelX * (.5 - .5 * Math.cos(phase * 2 + .55)) - wakeWidth * scale;
     if (cycle >= 24.5) x -= (x + (art.width + wakeWidth) * scale) * (1 - entry) ** 2;
     else x += (flightWidth - x) * exit ** 2;
-    const y = top + travelY * (.5 - .5 * Math.cos(phase));
+    const y = top + travelY * (.5 - .5 * Math.cos(phase + .028 * Math.sin(phase * 6)));
     const pass = Math.floor(time / 26);
     if (pass > lastPass) {
       lastPass = pass;
       if (!reading && !revealing && !constellationVisible) document.dispatchEvent(new Event('sleigh-pass'));
     }
     flightCanvas.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
-    const pose = Math.floor(time / .155) % 8;
+    // Ping-pong the cached poses to avoid a visible jump at the loop seam.
+    const step = Math.floor(time / .095) % 14;
+    const pose = step <= 7 ? step : 14 - step;
     if (pose === flightPose) return;
     flightPose = pose;
     if (!poses[pose]) {
@@ -316,7 +318,7 @@
     flakes.fillStyle = palette.snow;
     for (const flake of snowflakes) {
       const y = (flake.y + elapsed * flake.speed) % (h + 10) - 5;
-      const x = flake.x + 9 * Math.sin(elapsed * .6 + flake.y);
+      const x = flake.x + flake.drift * Math.sin(elapsed * flake.wind + flake.y);
       flakes.globalAlpha = flake.alpha * Math.max(.16, Math.min(1, (y - titleBottom + 90) / 160));
       flakes.beginPath();
       flakes.arc(x, y, flake.r * palette.flakeScale, 0, Math.PI * 2);
@@ -373,10 +375,11 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     sky.width = Math.round(w * dpr); sky.height = Math.round(h * dpr);
     snow.width = w; snow.height = h;
-    snowflakes = Array.from({ length: Math.min(38, Math.ceil(w * h / 15000)) }, () => ({
-      x: random() * w, y: random() * h, speed: 21 + random() * 25,
-      r: .65 + random() * 1.15, alpha: .32 + random() * .58
-    }));
+    snowflakes = Array.from({ length: Math.min(38, Math.ceil(w * h / 15000)) }, () => {
+      const depth = random();
+      return {x:random()*w, y:random()*h, speed:15 + depth*29, drift:5 + depth*10,
+        wind:.35 + depth*.27, r:.6 + depth*1.22, alpha:.32 + depth*.53};
+    });
     skyStars = Array.from({ length: Math.min(190, Math.floor(w * h / 5500)) }, () => ({ x: random() * w, y: random() * h, glyph: random() > .85 ? '+' : '.', size: 7 + random() * 7, phase: random() * 6.28, alpha: .12 + random() * .45 }));
     skyContext.setTransform(dpr, 0, 0, dpr, 0, 0);
     paintSky();
@@ -418,7 +421,8 @@
     elapsed += last ? Math.min((now - last) / 1000, .1) : 0;
     last = now;
     // Santa moves on every display frame. Share one 30 Hz clock for slow effects.
-    const step = window.writing && compactFlight.matches ? 1 / 24 : 1 / 30;
+    const step = window.writing && !treeVisible ? 1/12 :
+      window.writing && compactFlight.matches ? 1 / 24 : 1 / 30;
     const due = elapsed - paintedAt >= step - .001;
     if (treeVisible && !constellationVisible && due) drawOrbits(elapsed);
     if (flight && treeVisible) drawFlight(elapsed);
@@ -426,7 +430,9 @@
       drawSnow();
       paintedAt += Math.max(1, Math.floor((elapsed - paintedAt + .001) / step)) * step;
     }
-    frame = motionQuery.request(tick);
+    // When the writer scrolls beyond the tree only slow background snow remains.
+    if (window.writing && !treeVisible) frame = {timer:setTimeout(()=>tick(performance.now()),84)};
+    else frame = motionQuery.request(tick);
   }
   function sync() {
     if (frame) motionQuery.cancel(frame);

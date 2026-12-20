@@ -8,9 +8,9 @@ Penerima bisa membuka surat dengan menggoyangkan ponsel tiga kali, memilih **Buk
 
 ## Bahasa / Language
 
-Pilih **ID / EN** di bagian atas editor. Bahasa awal mengikuti browser. Tautan dan QR mengikuti bahasa dan tema saat kartu dibuat. Musik dan animasi aktif secara bawaan. Membisukan suara di pratinjau tidak mengubah kartu yang dikirim. Tautan lama tetap mengikuti pengaturan yang disimpan pengirim. Nama, isi surat dan pesan bintang tetap sesuai tulisan pengirim. Kartu lama tanpa pengaturan memakai bahasa perangkat atau pilihan yang sudah tersimpan.
+Pilih **ID**, **EN**, **日本語**, **中文** (Mandarin sederhana), atau **한국어** di bagian atas editor. Bahasa awal mengikuti browser. Tautan dan QR mengikuti bahasa dan tema saat kartu dibuat. Musik dan animasi aktif secara bawaan. Membisukan suara di pratinjau tidak mengubah kartu yang dikirim. Tautan lama tetap mengikuti pengaturan yang disimpan pengirim. Nama, isi surat dan pesan bintang tetap sesuai tulisan pengirim. Kartu lama tanpa pengaturan memakai bahasa perangkat atau pilihan yang sudah tersimpan.
 
-Kartu dengan pesan hadiah khusus memakai format `#k5.`. Tanpa pesan hadiah khusus, tautan tema Malam tetap memakai format `#k3.`. Tema Emas dan Biru Salju memakai `#k4.`. Kartu balasan membuka editor dengan bahasa kartu asal dan kedua nama ditukar. Penerima yang memakai mode kurangi gerak di perangkatnya tetap dilindungi. Browser dapat menunda pemutaran musik hingga layar disentuh.
+Kartu dengan pilihan musik, kertas, tulisan, atau gambar khusus memakai format #k6. Tautan panjang bisa memakai awalan #z dengan nomor versi yang sama bila kompresi lokal memperpendek tautan. Kartu dengan pesan hadiah khusus memakai format `#k5.`. Tanpa pesan hadiah khusus, tautan tema Malam tetap memakai format `#k3.`. Tema Emas dan Biru Salju memakai `#k4.`. Kartu balasan membuka editor dengan bahasa kartu asal dan kedua nama ditukar. Penerima yang memakai mode kurangi gerak di perangkatnya tetap dilindungi. Browser dapat menunda pemutaran musik hingga layar disentuh.
 
 Choose **EN** in the editor before creating a link. The recipient sees the card in English without the editor menu. Personal letters and star messages stay in the language they were written in.
 
@@ -22,8 +22,13 @@ Tema juga berlaku untuk hadiah, rasi nama, unduhan PNG, dan tampilan awal balasa
 
 ## Menulis dan membalas
 
-- Pilih **Ide ucapan** untuk melihat enam contoh. Contoh bisa diedit dan ditambahkan di akhir tulisan yang sudah ada.
-- Buka **Pesan dalam hadiah** untuk menulis hingga 120 karakter per kotak. Kotak merah menampilkan bola salju, emas menampilkan pohon Natal, dan biru menampilkan Rudolf. Kotak kosong tetap memakai ucapan bawaan sesuai bahasa kartu. Pesan pribadi terlihat di pratinjau pengirim dan di kotak masing-masing saat penerima membukanya.
+- **Musik & kertas surat** menyediakan tiga melodi instrumental, pilihan kertas dan gaya huruf. Bentuk tulisan tangan mengikuti font yang tersedia di perangkat.
+- **Lihat sebagai penerima** membuka pengalaman lengkap di tab baru. **Pratinjau surat** menampilkan tulisan dan catatan hadiah.
+- **WhatsApp** membuka layanan berbagi dengan tautan kartu. Pengguna memilih penerima dan menekan kirim. **Simpan surat (PNG)** menyimpan surat beserta pohon ASCII. Pesan tersembunyi tetap berada di tautan. Surat dengan sangat banyak baris mungkin tidak muat dalam satu PNG.
+- **Tulis kartu lain** membuka editor kosong di tab baru dengan tema, bahasa, dan gaya yang sama.
+
+- Pilih **Ide ucapan** untuk melihat delapan contoh. Contoh bisa diedit dan ditambahkan di akhir tulisan yang sudah ada.
+- Buka **Pesan dalam hadiah** untuk menulis hingga 120 karakter per kotak. Ilustrasi tiap kotak dapat diganti. Secara bawaan kotak merah menampilkan bola salju, emas menampilkan pohon Natal, dan biru menampilkan Rudolf. Kotak kosong tetap memakai ucapan bawaan sesuai bahasa kartu. Pesan pribadi terlihat di pratinjau pengirim dan di kotak masing-masing saat penerima membukanya.
 - Buka **Pesan di bintang** untuk menulis kejutan hingga 80 karakter. Pratinjau menampilkan pesan ini. Penerima melihatnya setelah menutup surat dan mengetuk bintang tiga kali. Tanpa isian, kartu tetap memakai pesan bawaan.
 - Draf dipulihkan saat halaman dimuat ulang di tab yang sama jika penyimpanan sesi diizinkan. Gunakan **Hapus draf** sebelum meninggalkan perangkat bersama. Tombol **Urungkan** bisa mengembalikan isian sampai pengguna mulai menulis lagi atau memuat ulang halaman.
 - Setelah membuat tautan HTTPS, pilih **Kode QR untuk dicetak** untuk menyimpan PNG. Kode dibuat di perangkat. Batas 1.000 karakter berlaku untuk panjang tautan agar gambar tidak terlalu rapat. Surat yang lebih panjang tetap dapat dibagikan lewat tautan.
@@ -69,6 +74,7 @@ python test_resilience.py
 python test_shared_link.py
 python test_popup_motion.py
 python test_public.py
+python test_personal.py
 python test_language.py
 python test_themes.py
 ```

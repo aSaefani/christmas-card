@@ -25,11 +25,27 @@
   }
   let melodyTimer = 0;
   let noteIndex = 0;
-  const pitches = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 };
+  const pitches = { B:493.88, A:440, a:880, b:987.77, c:1046.50, d:1174.66, C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 };
   const opening = [['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5]];
-  const notes = [...opening, ['E',1],['D',1],['D',1],['E',1],['D',2],['G',2], ...opening, ['G',1],['G',1],['F',1],['D',1],['C',4], [null,2]];
+  const jingle = [...opening, ['E',1],['D',1],['D',1],['E',1],['D',2],['G',2], ...opening, ['G',1],['G',1],['F',1],['D',1],['C',4], [null,2]];
   let nextNoteTime = 0;
-  const beat = 60 / 108;
+  const score = line => line.split(' ').map(token=>[token[0]==='-' ? null : token[0],Number(token.slice(1))||1]);
+  const songs = [
+    [jingle,108],
+    [score('G1.5 a0.5 G E3 G1.5 a0.5 G E3 d2 d b3 c2 c G3 a2 a c1.5 b0.5 a G1.5 a0.5 G E3 a2 a c1.5 b0.5 a G1.5 a0.5 G E3 d2 d F1.5 D0.5 B C3 -2'),76],
+    [score('c2 b1.5 a0.5 G3 F E2 D2 C3 G a2 a b c3 c b a G G1.5 F0.5 E c c b a G G1.5 F0.5 E E E E E0.5 F0.5 G2 F0.5 E0.5 D D D D0.5 E0.5 F2 E0.5 D0.5 C c2 a G1.5 F0.5 E F E2 D2 C4 -2'),112]
+  ];
+  let [notes,tempo] = songs[window.cardSong || 0];
+  let beat = 60 / tempo;
+  document.addEventListener('song-choice', () => {
+    const choice = songs[window.cardSong];
+    if (!choice || choice[0] === notes) return;
+    [notes,tempo] = choice;
+    beat = 60 / tempo;
+    noteIndex = 0;
+    stopSchedule();
+    startMusic();
+  });
   function setMusicLevel(level) {
     musicLevel = level;
     if (!audioContext || !musicGain) return;
@@ -449,7 +465,11 @@
   }
   let celebrateOnClose = false;
   giftButtons.forEach(button => {
-    if (opened.has(button.dataset.gift)) markOpened(button);
+    const kind = button.dataset.gift;
+    if (letter.art && letter.art[kind] !== kind) {
+      ui.aria(button, ['Merah','Kotak emas','Biru'][giftButtons.indexOf(button)]);
+    }
+    if (opened.has(kind)) markOpened(button);
     button.addEventListener('click', () => {
       if (revealState !== 'idle' || document.querySelector('dialog[open]')) return;
       const kind = button.dataset.gift;
@@ -460,16 +480,32 @@
         try { localStorage.setItem(visitKey, JSON.stringify([...opened])); } catch (_) {}
       }
       giftFocus = button;
-      renderGiftArt(gifts[kind].art, kind);
-      giftDialog.dataset.giftKind = kind;
+      const art = letter.art?.[kind] || kind;
+      renderGiftArt(gifts[art].art, art);
+      giftDialog.dataset.giftKind = art;
       const note = letter.giftNotes?.[kind];
       const title = $('gift-title');
       title.parentElement.classList.toggle('personal', Boolean(note));
       title.classList.toggle('sr-only', Boolean(note));
-      ui.text(title, note ? gifts[kind].name : gifts[kind].title);
+      ui.text(title, note ? gifts[art].name : gifts[art].title);
       // User text stays literal even if it matches a translated interface label.
-      $('gift-message').textContent = note || ui.t(gifts[kind].message);
+      $('gift-message').textContent = note || ui.t(gifts[art].message);
+      $('bonus').hidden = opened.size !== giftButtons.length || !celebrateOnClose;
       giftDialog.showModal();
+      if (!reduceMotion.matches && giftArt.animate) {
+        for (let i=0;i<9;i++) {
+          const spark = document.createElement('i');
+          spark.className = 'gift-dust';
+          spark.setAttribute('aria-hidden','true');
+          spark.textContent = i%2 ? '*' : '·';
+          giftArt.parentElement.append(spark);
+          const angle = i * 2*Math.PI / 9;
+          const flight = spark.animate([{opacity:0},{opacity:1,offset:.25},
+            {transform:'translate('+Math.round(95*Math.cos(angle))+'px,'+Math.round(94*Math.sin(angle)-20)+'px)',opacity:0}],
+            {duration:730+i*19,easing:'ease-out'});
+          flight.onfinish = () => spark.remove();
+        }
+      }
       giftDialog.scrollTop = 0;
       calmScene(true);
       setMusicLevel(.4);
@@ -479,6 +515,7 @@
   $('close-gift').addEventListener('click', () => giftDialog.close());
   giftDialog.addEventListener('close', () => {
     if (giftDialog.open || revealState !== 'idle') return;
+    giftDialog.querySelectorAll('.gift-dust').forEach(spark=>spark.remove());
     calmScene(false);
     setMusicLevel(.85);
     giftFocus?.focus({ preventScroll: true });

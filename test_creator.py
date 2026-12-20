@@ -58,7 +58,7 @@ with sync_playwright() as driver:
         editor.click('[value=create]')
         check_width(editor)
         url=editor.input_value('#share-url')
-        assert url.startswith(base+'#k3.') and who not in url
+        assert url.startswith((base+'#k3.',base+'#z3.')) and who not in url
         editor.click('#copy-url')
         expect(editor.locator('#share-note')).to_contain_text('Tautan disalin')
         editor.click('#back-to-edit')

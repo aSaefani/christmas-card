@@ -33,7 +33,7 @@ def run(browser, engine):
     editor=visit(BASE)
     audio = engine=='chrome'
     expect(editor.locator('#sound-toggle,#enable-animation')).to_have_count(0)
-    expect(editor.locator('.site-header button')).to_have_text(['ID','EN'])
+    expect(editor.locator('.site-header button')).to_have_text(['ID','EN','日本語','中文','한국어'])
     assert editor.evaluate('!cardMotion.matches')
     if audio:
         editor.tap('#to')

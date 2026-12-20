@@ -58,7 +58,7 @@ h1{font:normal clamp(44px,5.2vw,70px)/1.02 var(--serif);letter-spacing:-2.5px;ma
 
 .christmas-scene{position:relative;width:100%;max-width:1050px;margin:0 auto;height:444px;isolation:isolate}
 .tree-wrap{position:absolute;left:50%;top:5px;transform:translateX(-50%);width:530px;text-align:center}
-.tree-halo{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:440px;height:340px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 32% 28% at 50% 28%,#f6d8992b,transparent),radial-gradient(ellipse 50% 48% at 50% 52%,#427f6440,transparent)}
+.tree-halo{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:440px;height:340px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 32% 28% at 50% 28%,#f6d8992b,transparent),radial-gradient(ellipse 50% 48% at 50% 52%,#478d7048,transparent)}
 pre{font-family:var(--mono);font-variant-ligatures:none;user-select:none;font-weight:400}
 #ascii-tree{font-size:12px;line-height:11px;letter-spacing:1.2px;margin:0 auto;white-space:pre;color:#73a891;min-height:352px;text-align:center;transform-origin:center bottom}
 .needle{color:var(--needle,#6f9d83)}.needle-dark{color:var(--deep,#507860)}.needle-bright{color:var(--tip,#a1c7a7)}.tree-edge{color:var(--edge,#b3cba9)}.trunk{color:var(--bark,#d0b17c)}
@@ -277,7 +277,7 @@ body[data-reveal="gathering"] #ascii-tree .star-core{animation:crown-charge .18s
 .hanging-star{transform-origin:50% 0;animation:star-pendulum 7.4s ease-in-out -1.8s infinite}
 .tree-art{display:block;pointer-events:none;min-height:inherit;transform-origin:center bottom;animation:tree-sway 9.5s ease-in-out -2.5s infinite}
 #orbit-lights{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:3;transform-origin:center bottom;animation:tree-sway 9.5s ease-in-out -2.5s infinite}
-.tree-halo{animation:halo-breathe 8.8s ease-in-out -1.2s infinite}
+.tree-halo{animation:halo-breathe 10s ease-in-out -1.2s infinite}
 .gift{transform-origin:50% 100%;animation:gift-rock 8s ease-in-out infinite;--rest-tilt:0deg}
 .gift-red{--rest-tilt:-5deg;animation-duration:7.8s;animation-delay:-1.3s}
 .gift-gold{animation-duration:10.6s;animation-delay:-5.6s}
@@ -294,7 +294,7 @@ body[data-reveal="gathering"] #ascii-tree .star-core{animation:crown-charge .18s
 @keyframes planet-drift{0%,100%{transform:translate3d(0,0,0) rotate(-16deg)}44%{transform:translate3d(5px,-8px,0) rotate(-12deg)}74%{transform:translate3d(-2px,-3px,0) rotate(-17deg)}}
 @keyframes star-pendulum{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes tree-sway{0%,100%{transform:rotate(-.55deg)}46%{transform:rotate(.7deg)}78%{transform:rotate(-.15deg)}}
-@keyframes halo-breathe{0%,100%{opacity:.7;transform:translateX(-50%) scale(.96)}55%{opacity:1;transform:translateX(-50%) scale(1.04)}}
+@keyframes halo-breathe{0%,100%{opacity:.76;transform:translateX(-50%) scale(.98)}55%{opacity:1;transform:translateX(-50%) scale(1.04)}}
 @keyframes gift-rock{
   0%,65%,100%{transform:rotate(var(--rest-tilt))}
   80%{transform:translateY(-1px) rotate(calc(var(--rest-tilt) + 1.1deg))}
@@ -457,7 +457,13 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 #ideas select{font:16px var(--serif);min-height:42px;padding:0 12px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:3px}
 #example{font:italic 17px/1.45 var(--serif);margin:10px 0 0}
 #idea-note:not(:empty){display:block;color:#802c21}
-#surprise{margin-top:-12px}
+#customize{margin-top:-12px;border-bottom:1px solid var(--line)}
+#studio :is(#customize,#gift-notes) select{
+  min-width:0;max-width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;
+  background:var(--paper);color:var(--ink);font:16px var(--serif);min-height:44px
+}
+#customize select{width:100%;margin-bottom:14px}
+#gift-notes select{flex:1}
 #surprise,#gift-notes{border-bottom:1px solid var(--line)}
 #surprise p,#gift-help{margin:0 0 6px;color:var(--soft);font-size:13px}
 #studio #star-note{margin:0}
@@ -708,7 +714,7 @@ html[lang="en"] #write-title{max-width:78%}
     linear-gradient(160deg,#70272b80,transparent 53%,#52201480)
 }
 [data-theme=golden] .vignette{background:radial-gradient(ellipse at center,transparent 40%,#150309a3)}
-[data-theme=golden] .tree-halo{background:radial-gradient(ellipse closest-side,#e9954033,transparent)}
+[data-theme=golden] .tree-halo{background:radial-gradient(ellipse closest-side,#f6b4543b,transparent)}
 [data-theme=snow] body::before{
   opacity:1;
   background:radial-gradient(ellipse 66% 12% at 15% 72%,#eff7fa47,transparent),
@@ -717,7 +723,7 @@ html[lang="en"] #write-title{max-width:78%}
 }
 [data-theme=snow] .vignette{background:radial-gradient(ellipse at center,transparent 56%,#53718c1f)}
 [data-theme=snow] body:not(.reading-letter) #snowfall{opacity:.86}
-[data-theme=snow] .tree-halo{background:radial-gradient(ellipse closest-side,#fff1cb52,transparent)}
+[data-theme=snow] .tree-halo{background:radial-gradient(ellipse closest-side,#fff1cb65,transparent)}
 [data-theme=snow] :is(.tree-wrap,.gifts)::before{background:radial-gradient(ellipse,#3457753b,transparent 69%)}
 [data-theme=snow] .greeting h1,[data-theme=snow] .star,[data-theme=snow] #wish-star{text-shadow:none}
 [data-theme=snow] .greeting-name{background:none;color:var(--gold)}
@@ -758,3 +764,34 @@ html[lang="en"] #write-title{max-width:78%}
 :is([data-theme=snow],[data-theme=golden]) :is(.letter-topline,.letter-salutation,.letter-signoff,.letter-bottom,.letter-topline .close-button){color:var(--soft)}
 :is([data-theme=snow],[data-theme=golden]) .postmark{color:var(--stamp)}
 :is([data-theme=snow],[data-theme=golden]) .compose-actions .pine:hover{background:var(--ink);filter:brightness(1.15)}
+
+.greeting h1,.gift-copy h2,.tree-hint{text-wrap:balance}
+.letter-message{overflow-wrap:anywhere;text-wrap:pretty}
+.letter-paper .letter-signoff{margin-top:1.4em}
+
+:root[data-paper="1"] #letter-dialog .letter-paper{
+  background-color:#fbf3df;background-image:repeating-linear-gradient(transparent 0 29px,#966b3421 29px 30px)}
+:root[data-paper="2"] #letter-dialog .letter-paper{background-color:#e2edf4;background-image:none}
+:root[data-script="1"] .letter-message{font:italic 19px/1.65 "Segoe Print","Snell Roundhand","Comic Sans MS",cursive}
+:root[data-script="2"] .letter-message{font:16px/1.7 var(--mono)}
+
+.gift-dust{pointer-events:none;position:absolute;top:37%;left:50%;color:var(--gold);font:16px var(--mono)}
+#bonus{border-top:1px solid var(--panel-edge,#998766);padding-top:10px;margin-top:14px;font:16px/1.45 var(--serif)}
+#bonus pre{margin:0 0 7px;color:var(--gold);font:12px/1 var(--mono)}
+html:not(.reduce-motion) .show-constellation .constellation-card{position:relative;overflow:hidden}
+html:not(.reduce-motion) .show-constellation .constellation-card::after{
+  content:"····—✦";position:absolute;pointer-events:none;top:0;left:0;font:16px var(--mono);color:var(--gold);
+  animation:falling-star 1.45s ease-out both}
+@keyframes falling-star{0%{opacity:0;transform:translate(-40px,-8px) rotate(15deg)}
+  25%,62%{opacity:1}100%{opacity:0;transform:translate(290px,78px) rotate(15deg)}}
+.flying-envelope{perspective:650px}
+body[data-reveal="opening"] .envelope-flap{animation-timing-function:cubic-bezier(.25,.65,.34,1)}
+body[data-reveal="opening"] .envelope-sheet{box-shadow:0 3px 16px #0003}
+
+#studio #full-preview{display:block;margin:6px auto -10px}
+.send-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 10px}
+#sharing #whatsapp[hidden]{display:none}
+
+.site-header .language button[data-language]{min-width:44px;padding-inline:6px;font:600 13px system-ui,sans-serif}
+#form-error{color:#802c21;font:14px/1.45 system-ui,sans-serif}
+html:is([lang=ja],[lang=zh],[lang=ko]) #write-title{max-width:76%;font-size:clamp(20px,5vw,30px);line-height:1.35;letter-spacing:0}

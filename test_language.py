@@ -41,7 +41,7 @@ def check(browser, engine):
     p.tap('[data-language=en]')
     expect(p.locator('#write-title')).to_have_text('Write a card')
     expect(p.locator('[data-language=en]')).to_have_attribute('aria-pressed','true')
-    expect(p.locator('.site-header button')).to_have_text(['ID', 'EN'])
+    expect(p.locator('.site-header button')).to_have_text(['ID','EN','日本語','中文','한국어'])
     assert p.locator('#to').evaluate('e=>e.validationMessage')=='Enter the recipient’s name.'
     p.tap('#ideas-toggle')
     p.select_option('#audience',index=1)
