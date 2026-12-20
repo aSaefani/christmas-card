@@ -164,6 +164,8 @@
   let gatheringSince = null;
   let constellationVisible = false;
 
+  let perimeter = [];
+
   function sizeOrbits() {
     if (!orbitContext) return;
     const style = getComputedStyle(tree);
@@ -177,6 +179,15 @@
     orbitCanvas.height = Math.round(orbitHeight * ratio);
     orbitCanvas.style.height = `${orbitHeight}px`;
     orbitContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    // The clipping outline only changes when the tree is resized.
+    const center = orbitWidth / 2;
+    const silhouette = [];
+    for (let row = 0; row < 26; row++) {
+      const half = (foliageWidth(row) + 1) * orbitCharacter;
+      silhouette.push([center - half, (row + canopyStart) * orbitLine]);
+    }
+    perimeter = [...silhouette, ...silhouette.map(([x, y]) => [center * 2 - x, y]).reverse()];
   }
 
   function drawOrbits(time) {
@@ -229,12 +240,6 @@
     context.save();
     context.beginPath();
     context.rect(0, 0, orbitWidth, orbitHeight);
-    const silhouette = [];
-    for (let row = 0; row < 26; row++) {
-      const half = (foliageWidth(row) + 1) * orbitCharacter;
-      silhouette.push([center - half, (row + canopyStart) * orbitLine]);
-    }
-    const perimeter = [...silhouette, ...silhouette.map(([x, y]) => [center * 2 - x, y]).reverse()];
     perimeter.forEach(([x, y], index) => (index ? context.lineTo(x, y) : context.moveTo(x, y)));
     context.closePath();
     context.clip('evenodd');
@@ -575,7 +580,7 @@
     const step = speed / hz;
     const due = elapsed - paintedAt >= step - 0.001;
     if (treeVisible && !constellationVisible && due) drawOrbits(elapsed);
-    if (flight && treeVisible) drawFlight(flightTime);
+    if (flight && treeVisible && !revealing) drawFlight(flightTime);
     if (due) {
       drawSnow();
       paintedAt += Math.max(1, Math.floor((elapsed - paintedAt + 0.001) / step)) * step;
