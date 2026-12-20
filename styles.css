@@ -457,15 +457,24 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 #ideas select{font:16px var(--serif);min-height:42px;padding:0 12px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:3px}
 #example{font:italic 17px/1.45 var(--serif);margin:10px 0 0}
 #idea-note:not(:empty){display:block;color:#802c21}
-#surprise{margin-top:-12px;border-bottom:1px solid var(--line)}
-#surprise p{margin:0 0 6px;color:var(--soft);font-size:13px}
+#surprise{margin-top:-12px}
+#surprise,#gift-notes{border-bottom:1px solid var(--line)}
+#surprise p,#gift-help{margin:0 0 6px;color:var(--soft);font-size:13px}
 #studio #star-note{margin:0}
 #star-count{display:block;text-align:right;color:var(--soft);margin:5px 0;font:12px var(--mono)}
-#surprise + .compose-actions{margin-top:18px}
+#gift-notes + .compose-actions{margin-top:18px}
+.gift-label{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:14px}
+.gift-label small{flex:none;font:12px var(--mono);color:var(--soft)}
+#studio #gift-notes textarea{height:90px;min-height:60px;margin:0 0 16px;overflow-wrap:anywhere}
+@supports(field-sizing:content){
+  #studio #gift-notes textarea{height:auto;field-sizing:content;max-height:min(210px,50svh)}
+}
+#gift-message{white-space:pre-line;overflow-wrap:anywhere}
+#gift-dialog .personal #gift-message{font:italic clamp(18px,4vw,22px)/1.45 var(--serif);margin:0;text-wrap:pretty}
 #draft-bar:not([hidden]){display:flex;justify-content:center;align-items:center;gap:12px;color:var(--soft);font-size:12px}
 #draft-bar .paper-link{font-size:12px}
-#star-preview{padding:14px 0;border-top:1px solid #8d8c6b4a;color:#465242;font:13px/1.5 system-ui,sans-serif}
-#star-text{font:italic 17px/1.5 var(--serif);overflow-wrap:anywhere}
+.note-preview{padding:14px 0;border-top:1px solid #8d8c6b4a;color:#465242;font:13px/1.5 system-ui,sans-serif}
+.note-preview bdi{font:italic 17px/1.5 var(--serif);overflow-wrap:anywhere;white-space:pre-line}
 #reply:not([hidden]){display:inline-flex;align-items:center;margin-bottom:6px}
 .wish-space{min-width:0;max-width:100%}
 #hidden-wish{overflow-wrap:anywhere}
@@ -744,7 +753,7 @@ html[lang="en"] #write-title{max-width:78%}
   background-color:var(--paper);background-image:repeating-linear-gradient(8deg,#52758105 0 1px,transparent 1px 4px);
   box-shadow:0 12px 42px #183a5324
 }
-:is([data-theme=snow],[data-theme=golden]) :is(#studio .paper-link,#studio summary,#sharing .dialog-sound,.letter-dialog .dialog-sound,#star-text,#reply,.letter-paper h2,.letter-signoff p,.letter-message){color:var(--ink)}
+:is([data-theme=snow],[data-theme=golden]) :is(#studio .paper-link,#studio summary,#sharing .dialog-sound,.letter-dialog .dialog-sound,.note-preview,#reply,.letter-paper h2,.letter-signoff p,.letter-message){color:var(--ink)}
 :is([data-theme=snow],[data-theme=golden]) #studio :is(input,textarea)::placeholder{color:var(--soft)}
 :is([data-theme=snow],[data-theme=golden]) :is(.letter-topline,.letter-salutation,.letter-signoff,.letter-bottom,.letter-topline .close-button){color:var(--soft)}
 :is([data-theme=snow],[data-theme=golden]) .postmark{color:var(--stamp)}

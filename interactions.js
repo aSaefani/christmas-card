@@ -331,6 +331,7 @@
   const reduceMotion = window.cardMotion || window.matchMedia('(prefers-reduced-motion: reduce)');
   const gifts = {
     wish: {
+      name: 'Bola salju',
       title: 'Tidak perlu kuat setiap waktu.',
       message: 'Kalau hari ini kamu hanya sanggup beristirahat, itu juga cukup. Besok boleh dimulai dari satu langkah kecil.',
       art: String.raw`         . * .
@@ -351,6 +352,7 @@
 `.trimEnd()
     },
     rudolph: {
+      name: 'Rudolf',
       title: 'Rudolf, teman kecilmu.',
       message: 'Rudolf tidak banyak bicara. Ia duduk menemanimu, dengan hidung merah yang menyala kecil.',
       art: String.raw`   \  |         |  /
@@ -369,6 +371,7 @@
          '---'`
     },
     star: {
+      name: 'Pohon Natal',
       title: 'Satu cahaya untukmu.',
       message: 'Kamu tidak perlu menemukan semua jawaban malam ini. Simpan satu harapan kecil untuk besok.',
       art: String.raw`           *
@@ -459,8 +462,13 @@
       giftFocus = button;
       renderGiftArt(gifts[kind].art, kind);
       giftDialog.dataset.giftKind = kind;
-      ui.text($('gift-title'), gifts[kind].title);
-      ui.text($('gift-message'), gifts[kind].message);
+      const note = letter.giftNotes?.[kind];
+      const title = $('gift-title');
+      title.parentElement.classList.toggle('personal', Boolean(note));
+      title.classList.toggle('sr-only', Boolean(note));
+      ui.text(title, note ? gifts[kind].name : gifts[kind].title);
+      // User text stays literal even if it matches a translated interface label.
+      $('gift-message').textContent = note || ui.t(gifts[kind].message);
       giftDialog.showModal();
       giftDialog.scrollTop = 0;
       calmScene(true);

@@ -9,6 +9,8 @@
   const hasContent = value => /[^\s\p{Cf}\p{Cc}]/u.test(value);
   const fallback = 'Sahabatku';
   const themes = ['midnight', 'golden', 'snow'];
+  // Positions in a k5 link follow the three boxes from left to right.
+  const giftKinds = ['wish', 'star', 'rudolph'];
   const root = document.documentElement;
   function setTheme(theme) {
     if (root.dataset.theme === theme) return;
@@ -34,25 +36,32 @@
     } catch { return null; }
   }
   const validName = name => name.length <= 60 && !/[\r\n]/.test(name);
-  function makeLink({recipient, message, sender, wish}) {
+  function makeLink({recipient, message, sender, wish, notes}) {
     // Keep the link format stable. Playback changes in a preview stay local.
     const data = [recipient, message, sender, wish, root.lang, 'music', 'auto'];
-    // Keep the original format for the classic palette.
+    if (notes.some(Boolean)) return publicBase + '#k5.' + pack([...data, root.dataset.theme, ...notes]);
+    // Do not lengthen links or QR codes when the gift messages are unchanged.
     if (root.dataset.theme === 'midnight') return publicBase + '#k3.' + pack(data);
     return publicBase + '#k4.' + pack([...data, root.dataset.theme]);
   }
   function readCard(hash) {
     if (!hash) return sample ? {recipient: sample, message: 'Semoga Natalmu hangat dan penuh tawa.', sender: ''} : null;
-    const data = unpack(hash, 'k1', 3) || unpack(hash, 'k2', 4) || unpack(hash, 'k3', 7) || unpack(hash, 'k4', 8);
+    const data = unpack(hash, 'k1', 3) || unpack(hash, 'k2', 4) || unpack(hash, 'k3', 7) || unpack(hash, 'k4', 8) ||
+      unpack(hash, 'k5', 8 + giftKinds.length);
     if (!data) return null;
-    const [recipient, message, sender, wish = '', lang, audio, motion, theme = 'midnight'] = data;
+    const [recipient, message, sender, wish = '', lang, audio, motion, theme = 'midnight', ...notes] = data;
     if (!themes.includes(theme)) return null;
     if (data.length >= 7 && (!['id','en'].includes(lang) || !['muted','music'].includes(audio) ||
         !['auto','reduce'].includes(motion))) return null;
     if (!validName(recipient) || !validName(sender) || !hasContent(recipient) || !hasContent(message) ||
         message.length > 4000 || wish.length > 80 || /[\r\n]/.test(wish)) return null;
+    const card = {recipient, message, sender, wish};
+    if (notes.length) {
+      if (notes.some(note => note.length > 120)) return null;
+      card.giftNotes = Object.fromEntries(giftKinds.map((kind,i) => [kind, hasContent(notes[i]) ? notes[i].trim() : '']));
+    }
     window.cardSettings = lang ? {lang, audio, motion, theme} : null;
-    return {recipient, message, sender, wish};
+    return card;
   }
   function showName(name) {
     byId('recipient-preview').textContent = name;
@@ -131,6 +140,7 @@
   window.addEventListener('pageshow', () => restoreTheme(root.dataset.theme));
   if (replying) document.addEventListener('card-language', rememberSettings);
   const star = byId('star-note');
+  const giftFields = giftKinds.map(kind => byId('note-' + kind));
   const form = byId('compose');
   const to = byId('to'), message = byId('message'), from = byId('from');
   const preview = byId('letter-dialog'), share = byId('sharing');
@@ -170,6 +180,9 @@
     }
   });
   function syncForm() {
+    giftFields.forEach((field,i) => {
+      byId('count-' + giftKinds[i]).textContent = field.value.length + ' / ' + field.maxLength;
+    });
     byId('star-count').textContent = star.value.length + ' / 80';
     ui.text(byId('use-example'), hasContent(message.value) ? 'Tambahkan di akhir surat' : 'Pakai ucapan');
     ui.text(byId('idea-note'), '');
@@ -233,14 +246,15 @@
   };
 
   // The history entry holds only an ID. A fresh editor never loads another letter.
-  const fields = [to, message, from, star];
+  const fields = [to, message, from, star, ...giftFields];
   const draftKey = 'christmas-card-draft';
   const draftId = history.state?.draftId || String(performance.timeOrigin);
   const saved = byId('draft-status'), erase = byId('erase-draft');
   let removed = null;
   function fillDraft(values) {
-    fields.forEach((input, i) => { input.value = values[i]; });
+    fields.forEach((input, i) => { input.value = values[i] ?? ''; });
     byId('surprise').open = Boolean(star.value);
+    byId('gift-notes').open = giftFields.some(field => hasContent(field.value));
     syncForm();
   }
   function saveDraft() {
@@ -260,7 +274,7 @@
   try {
     const draft = JSON.parse(sessionStorage.getItem(draftKey));
     if (draft && draft.draftId === history.state?.draftId && Array.isArray(draft.values) &&
-        draft.values.length === fields.length && draft.values.every((v,i) =>
+        (draft.values.length === 4 || draft.values.length === fields.length) && draft.values.every((v,i) =>
           typeof v === 'string' && v.length <= fields[i].maxLength)) {
       fillDraft(draft.values);
       saveDraft();
@@ -273,7 +287,7 @@
       removed = null;
     } else {
       removed = fields.map(input => input.value);
-      fillDraft(['','','','']);
+      fillDraft([]);
       showIdeas(false);
     }
     saveDraft();
@@ -292,10 +306,15 @@
     syncForm();
     if (!form.reportValidity()) return;
     const card = {recipient: to.value.trim(), message: message.value, sender: hasContent(from.value) ? from.value.trim() : '',
-      wish: hasContent(star.value) ? star.value.trim() : ''};
+      wish: hasContent(star.value) ? star.value.trim() : '',
+      notes: giftFields.map(field => hasContent(field.value) ? field.value.trim() : '')};
     document.dispatchEvent(new CustomEvent('scene-reading', {detail:{active:true}}));
     if (event.submitter?.value !== 'create') {
       window.renderLetter(card);
+      giftKinds.forEach((kind,i) => {
+        byId('preview-' + kind).hidden = !card.notes[i];
+        byId('text-' + kind).textContent = card.notes[i];
+      });
       byId('star-preview').hidden = !card.wish;
       byId('star-text').textContent = card.wish;
       preview.showModal();
