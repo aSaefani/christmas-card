@@ -268,13 +268,17 @@
     const top = flightTop;
     const travelY = Math.max(0, flightBottom - art.height * scale - margin - top);
     let x = margin + travelX * (.5 - .5 * Math.cos(phase * 2 + .55)) - wakeWidth * scale;
-    if (cycle >= 24.5) x -= (x + (art.width + wakeWidth) * scale) * (1 - entry) ** 2;
+    let y = top + travelY * (.5 - .5 * Math.cos(phase + .028 * Math.sin(phase * 6)));
+    if (motionQuery.matches && !motionQuery.still) {
+      // A short arc above the tree instead of a full-screen crossing.
+      x = margin - wakeWidth * scale + Math.min(travelX, 64) * (.5 + .5 * Math.sin(time * .48));
+      y = top + Math.min(travelY, 6) * (.5 - .5 * Math.cos(time * .8));
+    } else if (cycle >= 24.5) x -= (x + (art.width + wakeWidth) * scale) * (1 - entry) ** 2;
     else x += (flightWidth - x) * exit ** 2;
-    const y = top + travelY * (.5 - .5 * Math.cos(phase + .028 * Math.sin(phase * 6)));
     const pass = Math.floor(time / 26);
     if (pass > lastPass) {
       lastPass = pass;
-      if (!reading && !revealing && !constellationVisible) document.dispatchEvent(new Event('sleigh-pass'));
+      if (!motionQuery.matches && !reading && !revealing && !constellationVisible) document.dispatchEvent(new Event('sleigh-pass'));
     }
     flightCanvas.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
     // Ping-pong the cached poses to avoid a visible jump at the loop seam.
@@ -308,7 +312,8 @@
   const snow = document.getElementById('snowfall');
   const flakes = snow.getContext('2d');
   const motionQuery = window.cardMotion;
-  let paused = motionQuery.matches, w = 0, h = 0, snowflakes = [];
+  const paused = motionQuery.still;
+  let w = 0, h = 0, snowflakes = [];
   let last = 0, elapsed = 0, frame = 0, paintedAt = -1;
   let parallax = { x: 0, y: 0 };
   let reading = false, revealing = false, titleBottom = 280;
@@ -316,7 +321,9 @@
     flakes.clearRect(0, 0, w, h);
     if (paused) return;
     flakes.fillStyle = palette.snow;
+    const gentle = motionQuery.matches;
     for (const flake of snowflakes) {
+      if (gentle && flake.r > 1.35) continue;
       const y = (flake.y + elapsed * flake.speed) % (h + 10) - 5;
       const x = flake.x + flake.drift * Math.sin(elapsed * flake.wind + flake.y);
       flakes.globalAlpha = flake.alpha * Math.max(.16, Math.min(1, (y - titleBottom + 90) / 160));
@@ -418,14 +425,17 @@
   function tick(now) {
     frame = 0;
     if (paused || reading || document.hidden) return;
-    elapsed += last ? Math.min((now - last) / 1000, .1) : 0;
+    const delta = last ? Math.min((now - last) / 1000, .1) : 0;
+    const speed = motionQuery.matches ? .45 : 1;
+    elapsed += delta * speed;
     last = now;
-    // Santa moves on every display frame. Share one 30 Hz clock for slow effects.
-    const step = window.writing && !treeVisible ? 1/12 :
-      window.writing && compactFlight.matches ? 1 / 24 : 1 / 30;
+    // Slow the travel distance, not the refresh rate.
+    const hz = window.writing && !treeVisible ? 12 :
+      window.writing && compactFlight.matches ? 24 : 30;
+    const step = speed / hz;
     const due = elapsed - paintedAt >= step - .001;
     if (treeVisible && !constellationVisible && due) drawOrbits(elapsed);
-    if (flight && treeVisible) drawFlight(elapsed);
+    if (flight && treeVisible && (!motionQuery.matches || due)) drawFlight(elapsed);
     if (due) {
       drawSnow();
       paintedAt += Math.max(1, Math.floor((elapsed - paintedAt + .001) / step)) * step;
@@ -458,11 +468,14 @@
     document.body.classList.toggle('reading-letter', reading);
     sync();
   });
-  motionQuery.addEventListener('change', () => { paused = motionQuery.matches; sync(); });
-  document.addEventListener('visibilitychange', () => {
+  function resumeScene() {
     document.body.classList.toggle('scene-idle', document.hidden);
     sync();
-  });
+  }
+  motionQuery.addEventListener('change', resumeScene);
+  document.addEventListener('visibilitychange', resumeScene);
+  window.addEventListener('pageshow', resumeScene);
+  window.addEventListener('focus', resumeScene);
   if (flight && 'ResizeObserver' in window) {
     // The centered scene can move even when the viewport size stays the same
     // (sensor permission, a wrapped name, font loading or a changed hint).

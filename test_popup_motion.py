@@ -48,7 +48,12 @@ def check(browser, engine, stalled):
     reader.wait_for_selector('#tree-hint')
     expect(reader.locator('.site-header,#enable-animation')).to_have_count(0)
     assert reader.evaluate("cardSettings.motion==='auto' && cardSettings.audio==='music'")
-    assert reader.evaluate('cardMotion.matches && document.getAnimations().length===0')
+    # A fresh recipient tab must already be moving before any input or device change.
+    assert reader.evaluate('cardMotion.matches')
+    expect_motion(reader)
+    reader.tap('[data-gift=wish]')
+    reader.tap('#close-gift')
+    expect_motion(reader)
     reader.emulate_media(reduced_motion='no-preference')
     expect_motion(reader)
     reader.tap('[data-gift=star]')
@@ -59,7 +64,8 @@ def check(browser, engine, stalled):
     reader.wait_for_selector('#tree-hint')
     expect_motion(reader)
     reader.emulate_media(reduced_motion='reduce')
-    reader.wait_for_function('cardMotion.matches && document.getAnimations().length===0',polling=100)
+    reader.wait_for_function('cardMotion.matches',polling=100)
+    expect_motion(reader)
     reader.emulate_media(reduced_motion='no-preference')
     expect_motion(reader)
     # Pre-existing links may explicitly request muted playback and reduced motion.

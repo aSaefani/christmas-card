@@ -37,9 +37,12 @@ with sync_playwright() as p:
     reduced.goto(URL)
     first = reduced.evaluate(snapshot)
     orbit_first = reduced.evaluate(orbit_snapshot)
-    reduced.wait_for_timeout(350)
-    assert first == reduced.evaluate(snapshot)
-    assert orbit_first == reduced.evaluate(orbit_snapshot)
+    reduced.wait_for_function('''([flight,orbit])=>
+        document.querySelector('#santa-flight').toDataURL()!==flight &&
+        document.querySelector('#orbit-lights').toDataURL()!==orbit''',
+        arg=[first,orbit_first],polling=100,timeout=4500)
+    assert reduced.evaluate("cardMotion.matches && !cardMotion.still")
+    assert reduced.evaluate("document.getAnimations().every(a=>['quiet-swing','star-glimmer'].includes(a.animationName))")
     assert reduced.locator('#ascii-tree').evaluate('(el)=>el.getAnimations().length') == 0
-    print('PASS: system reduced-motion preference still respected')
+    print('PASS: reduced motion keeps gentle ambient animation without large effects')
     browser.close()

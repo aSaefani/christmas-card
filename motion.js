@@ -2,10 +2,12 @@
   'use strict';
   const system = window.matchMedia('(prefers-reduced-motion: reduce)');
   const motion = window.cardMotion = new EventTarget();
-  // Respect older cards sent with reduced motion and the reader's device setting.
-  const reducedCard = window.cardSettings?.motion === 'reduce';
+  // Only an explicit legacy card setting freezes the scene. A device preference
+  // limits ambient motion and still skips the envelope and particle sequences.
+  motion.still = window.cardSettings?.motion === 'reduce';
   function sync() {
-    const reduce = reducedCard || system.matches;
+    const reduce = motion.still || system.matches;
+    document.documentElement.classList.toggle('gentle-scene', reduce && !motion.still);
     document.documentElement.classList.toggle('reduce-motion', reduce);
     if (motion.matches === reduce) return;
     motion.matches = reduce;

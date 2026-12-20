@@ -341,6 +341,14 @@ dialog{max-height:calc(100svh - 32px - env(safe-area-inset-top,0px) - env(safe-a
 @media(max-width:700px) and (max-height:800px){.site-header{height:62px}.greeting{margin-top:4px}.dateline{margin-bottom:12px}h1{font-size:clamp(44px,12vw,52px)}.invitation{margin-top:5px}}
 html.reduce-motion{scroll-behavior:auto}
 html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{animation:none!important;transition:none!important}
+html.gentle-scene #ascii-tree .star-core{animation:star-glimmer 6s ease-in-out infinite!important}
+html.gentle-scene #ascii-tree :is(.glass-ruby,.glass-drop,.glass-diamond)>.ornament-motion{
+  animation:quiet-swing 7s ease-in-out var(--phase) infinite!important
+}
+@keyframes quiet-swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+html.gentle-scene :is(.reading-letter,.scene-idle,.show-constellation) #ascii-tree :is(.ornament-motion,.star-core){
+  animation-play-state:paused!important
+}
 
 @media (max-width:700px){
   .page-shell{--mobile-tree-line:clamp(6.4px,1.13svh,9px)}
