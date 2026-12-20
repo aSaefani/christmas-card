@@ -14,6 +14,8 @@
   const root = document.documentElement;
   const defaults = '000012';
 
+  const validStyle = (style) => /^[0-5][0-2]{5}$/.test(style);
+
   function applyStyle(style) {
     root.dataset.paper = style[1];
     root.dataset.script = style[2];
@@ -35,95 +37,16 @@
       : base;
   const sample = new URLSearchParams(location.search).get('to')?.trim().slice(0, 60);
 
-  // A fragment stays in the browser. Base64url transports UTF-8, it is not encryption.
-  function pack(data) {
-    const bytes = new TextEncoder().encode(JSON.stringify(data));
-    return btoa(String.fromCharCode(...bytes))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '');
-  }
-  // UTF-8 never contains 255. Use it to mark a bounded copy from earlier bytes.
-  function shortLink(type, data) {
-    const raw = pack(data);
-    const normal = publicBase + '#' + type + '.' + raw;
-    if (normal.length < 850) return normal;
-    const bytes = new TextEncoder().encode(JSON.stringify(data));
-    const out = [],
-      seen = new Map();
-    for (let i = 0; i < bytes.length; ) {
-      const key = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
-      const last = seen.get(key);
-      seen.set(key, i);
-      let n = 0;
-      if (last !== undefined) {
-        while (n < 255 && i + n < bytes.length && bytes[last + n] === bytes[i + n]) n++;
-      }
-      if (n > 4) {
-        out.push(255, n, (i - last) >> 8, (i - last) & 255);
-        i += n;
-      } else out.push(bytes[i++]);
-    }
-    if (out.length >= bytes.length) return normal;
-    return (
-      publicBase +
-      '#z' +
-      type.slice(1) +
-      '.' +
-      btoa(String.fromCharCode(...out))
-        .replaceAll('+', '-')
-        .replaceAll('/', '_')
-        .replace(/=+$/, '')
-    );
-  }
-
-  function expand(bytes) {
-    const out = [];
-    for (let i = 0; i < bytes.length; ) {
-      const b = bytes[i++];
-      if (b !== 255) out.push(b);
-      else {
-        const size = bytes[i++],
-          offset = (bytes[i++] << 8) | bytes[i++];
-        if (!size || !offset || offset > out.length || i > bytes.length)
-          throw Error('Invalid reference');
-        for (let j = 0; j < size; j++) out.push(out[out.length - offset]);
-      }
-      if (out.length > 25500) throw Error('Invalid length');
-    }
-    return new Uint8Array(out);
-  }
-
-  function unpack(hash, type, size) {
-    const compressed = type[0] === 'k' && hash.startsWith('#z' + type.slice(1) + '.');
-    if (compressed) hash = '#' + type + hash.slice(3);
-    if (
-      hash.length > 34000 ||
-      !hash.startsWith('#' + type + '.') ||
-      !/^[A-Za-z0-9_-]+$/.test(hash.slice(4))
-    )
-      return null;
-    try {
-      const bytes = Uint8Array.from(
-        atob(hash.slice(4).replace(/-/g, '+').replace(/_/g, '/')),
-        (c) => c.charCodeAt(0),
-      );
-      const data = JSON.parse(
-        new TextDecoder('utf-8', { fatal: true }).decode(compressed ? expand(bytes) : bytes),
-      );
-      return Array.isArray(data) && data.length === size && data.every((v) => typeof v === 'string')
-        ? data
-        : null;
-    } catch {
-      return null;
-    }
-  }
+  const { pack, unpack } = window.cardLinks;
+  const shortLink = (type, data) => window.cardLinks.shortLink(publicBase, type, data);
   const validName = (name) => name.length <= 60 && !/[\r\n]/.test(name);
 
-  function makeLink({ recipient, message, sender, wish, notes }) {
+  function makeLink({ recipient, message, sender, wish, notes, signature }) {
     // Keep the link format stable. Playback changes in a preview stay local.
     const data = [recipient, message, sender, wish, root.lang, 'music', 'auto'];
     const style = styleCode();
+    if (signature)
+      return shortLink('k7', [...data, root.dataset.theme, ...notes, style, signature]);
     if (style !== defaults) return shortLink('k6', [...data, root.dataset.theme, ...notes, style]);
     if (notes.some(Boolean)) return shortLink('k5', [...data, root.dataset.theme, ...notes]);
     // Do not lengthen links or QR codes when the gift messages are unchanged.
@@ -142,10 +65,13 @@
       unpack(hash, 'k3', 7) ||
       unpack(hash, 'k4', 8) ||
       unpack(hash, 'k5', 8 + giftKinds.length) ||
-      unpack(hash, 'k6', 12);
+      unpack(hash, 'k6', 12) ||
+      unpack(hash, 'k7', 13);
     if (!data) return null;
+    const signature = data.length === 13 ? data.pop() : '';
+    if (!window.cardInk.valid(signature)) return null;
     const style = data.length === 12 ? data.pop() : defaults;
-    if (!/^[0-2]{6}$/.test(style)) return null;
+    if (!validStyle(style)) return null;
     const [
       recipient,
       message,
@@ -176,6 +102,7 @@
     )
       return null;
     const card = { recipient, message, sender, wish };
+    if (signature) card.signature = signature;
     if (notes.length) {
       if (notes.some((note) => note.length > 120)) return null;
       card.giftNotes = Object.fromEntries(
@@ -195,12 +122,15 @@
     byId('recipient-preview').classList.toggle('long-name', name.length > 16);
     byId('recipient-preview').classList.toggle('extended-name', name.length > 32);
   }
-  window.renderLetter = ({ recipient, message, sender }) => {
+  window.renderLetter = ({ recipient, message, sender, signature }) => {
     showName(recipient);
     byId('letter-recipient').textContent = recipient;
     byId('letter-message').textContent = message;
     byId('letter-sender').textContent = sender;
-    byId('letter-sender').parentElement.hidden = !sender;
+    byId('letter-sender').parentElement.hidden = !sender && !signature;
+    const ink = byId('letter-ink');
+    ink.hidden = !signature;
+    if (signature) window.cardInk.draw(ink, signature);
   };
   // Navigating between two links on the same page must also reset gifts and music.
   window.addEventListener('hashchange', () => location.reload());
@@ -286,7 +216,7 @@
   const styles = ['song', 'paper', 'script', ...giftKinds.map((kind) => 'art-' + kind)].map(byId);
   const styleCode = () => styles.map((el) => el.selectedIndex).join('');
   const savedStyle = history.state?.style || (repeat && fresh.get('style'));
-  if (typeof savedStyle === 'string' && /^[0-2]{6}$/.test(savedStyle)) {
+  if (typeof savedStyle === 'string' && validStyle(savedStyle)) {
     styles.forEach((el, i) => (el.selectedIndex = Number(savedStyle[i])));
     byId('customize').open = savedStyle.slice(0, 3) !== '000';
   }
@@ -491,7 +421,9 @@
   };
 
   // The history entry holds only an ID. A fresh editor never loads another letter.
-  const fields = [to, message, from, star, ...giftFields];
+  const inkData = byId('ink-data');
+  window.cardInk.bind(inkData);
+  const fields = [to, message, from, star, ...giftFields, inkData];
   const draftKey = 'christmas-card-draft';
   const draftId = history.state?.draftId || String(performance.timeOrigin);
   const saved = byId('draft-status'),
@@ -502,6 +434,8 @@
     fields.forEach((input, i) => {
       input.value = values[i] ?? '';
     });
+    window.cardInk.restore(inkData.value);
+    byId('autograph').open = Boolean(inkData.value);
     byId('surprise').open = Boolean(star.value);
     byId('gift-notes').open = giftFields.some((field) => hasContent(field.value));
     syncForm();
@@ -527,7 +461,8 @@
       draft &&
       draft.draftId === history.state?.draftId &&
       Array.isArray(draft.values) &&
-      (draft.values.length === 4 || draft.values.length === fields.length) &&
+      [4, 7, fields.length].includes(draft.values.length) &&
+      window.cardInk.valid(draft.values[7] || '') &&
       draft.values.every((v, i) => typeof v === 'string' && v.length <= fields[i].maxLength)
     ) {
       fillDraft(draft.values);
@@ -564,6 +499,7 @@
     const card = {
       recipient: to.value.trim(),
       message: message.value,
+      signature: inkData.value,
       sender: hasContent(from.value) ? from.value.trim() : '',
       wish: hasContent(star.value) ? star.value.trim() : '',
       notes: giftFields.map((field) => (hasContent(field.value) ? field.value.trim() : '')),
@@ -674,7 +610,8 @@
         wrap('', bodyFont, 34);
         wrap(from.value.trim(), 'italic 38px Georgia', 55);
       }
-      const bodyHeight = lines.reduce((total, row) => total + row.step, 0);
+      const bodyHeight =
+        lines.reduce((total, row) => total + row.step, 0) + (inkData.value ? 166 : 0);
       const height = Math.max(1350, 860 + bodyHeight);
       if (height > 14500) {
         ui.text(
@@ -716,6 +653,7 @@
         ctx.textAlign = 'left';
         ctx.fillText(row.line, 100, y, 880);
       }
+      if (inkData.value) ctx.drawImage(byId('ink-pad'), 100, y + 14, 400, 141);
       const a = document.createElement('a');
       a.download = 'christmas-letter.png';
       a.href = canvas.toDataURL('image/png');
