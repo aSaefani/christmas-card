@@ -4,11 +4,11 @@
 
 Tulis nama penerima dan isi surat. Nama pengirim boleh dikosongkan. Pilih **Pratinjau surat** untuk membaca hasilnya, lalu **Buat tautan** untuk menyalin tautan atau membagikannya melalui perangkat yang mendukung.
 
-Penerima bisa membuka surat dengan menggoyangkan ponsel tiga kali, memilih **Buka tanpa goyangan**, atau mengeklik pohon di komputer. Kartu juga memuat tiga hadiah ASCII, salju, musik, dan rasi nama yang bisa disimpan sebagai PNG. Menu pengaturan hanya tampil saat membuat kartu. Penerima tetap bisa membisukan suara dari surat atau hadiah.
+Penerima bisa membuka surat dengan menggoyangkan ponsel tiga kali, memilih **Buka tanpa goyangan**, atau mengeklik pohon di komputer. Kartu juga memuat tiga hadiah ASCII, salju, musik, dan rasi nama yang bisa disimpan sebagai PNG. Di bagian atas editor hanya ada pilihan bahasa. Penerima tetap bisa membisukan suara dari surat atau hadiah.
 
 ## Bahasa / Language
 
-Pilih **ID / EN** di bagian atas editor. Bahasa awal mengikuti browser. Saat **Buat tautan** ditekan, tautan dan QR menyertakan bahasa, pengaturan musik dan pilihan pengurangan gerak. Pilihan ini tetap berlaku meski pengirim membuat kartu lain. Nama, isi surat dan pesan bintang tetap sesuai tulisan pengirim. Kartu lama tanpa pengaturan memakai bahasa perangkat atau pilihan yang sudah tersimpan.
+Pilih **ID / EN** di bagian atas editor. Bahasa awal mengikuti browser. Tautan dan QR mengikuti bahasa dan tema saat kartu dibuat. Musik dan animasi aktif secara bawaan. Membisukan suara di pratinjau tidak mengubah kartu yang dikirim. Tautan lama tetap mengikuti pengaturan yang disimpan pengirim. Nama, isi surat dan pesan bintang tetap sesuai tulisan pengirim. Kartu lama tanpa pengaturan memakai bahasa perangkat atau pilihan yang sudah tersimpan.
 
 Tautan tema Malam tetap memakai format `#k3.`. Tema Emas dan Biru Salju memakai `#k4.`. Kartu balasan membuka editor dengan bahasa kartu asal dan kedua nama ditukar. Penerima yang memakai mode kurangi gerak di perangkatnya tetap dilindungi. Browser dapat menunda pemutaran musik hingga layar disentuh.
 

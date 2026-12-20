@@ -35,11 +35,8 @@
   }
   const validName = name => name.length <= 60 && !/[\r\n]/.test(name);
   function makeLink({recipient, message, sender, wish}) {
-    // Freeze the editor choices at creation, including for QR and native share.
-    const data = [
-      recipient, message, sender, wish, document.documentElement.lang,
-      window.cardAudioMuted() ? 'muted' : 'music', window.cardMotion.setting
-    ];
+    // Keep the link format stable. Playback changes in a preview stay local.
+    const data = [recipient, message, sender, wish, root.lang, 'music', 'auto'];
     // Keep the original format for the classic palette.
     if (root.dataset.theme === 'midnight') return publicBase + '#k3.' + pack(data);
     return publicBase + '#k4.' + pack([...data, root.dataset.theme]);

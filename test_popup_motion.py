@@ -1,5 +1,7 @@
 """Motion in a generated popup when an embedded browser suppresses animation."""
 from pathlib import Path
+import base64
+import json
 import sys
 from playwright.sync_api import sync_playwright, expect
 
@@ -35,21 +37,19 @@ def check(browser, engine, stalled):
           Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked')}});""")
     editor = ctx.new_page()
     assert editor.goto(SITE).ok
-    expect(editor.locator('#enable-animation')).to_have_text('Aktifkan animasi')
+    expect(editor.locator('#enable-animation,#sound-toggle')).to_have_count(0)
+    assert editor.evaluate('cardMotion.matches')
     editor.fill('#to','Rani')
     editor.fill('#message','Selamat Natal!')
-    editor.tap('#enable-animation')
-    expect(editor.locator('#enable-animation')).to_have_text('Kurangi gerak')
     editor.click('[value=create]')
     with editor.expect_popup() as popup:
         editor.click('#open-card')
     reader = popup.value
     reader.wait_for_selector('#tree-hint')
     expect(reader.locator('.site-header,#enable-animation')).to_have_count(0)
-    if stalled:
-        # No device opt-in available in this new tab with blocked storage.
-        assert reader.evaluate('document.getAnimations().length===0')
-        reader.emulate_media(reduced_motion='no-preference')
+    assert reader.evaluate("cardSettings.motion==='auto' && cardSettings.audio==='music'")
+    assert reader.evaluate('cardMotion.matches && document.getAnimations().length===0')
+    reader.emulate_media(reduced_motion='no-preference')
     expect_motion(reader)
     reader.tap('[data-gift=star]')
     expect(reader.locator('#gift-dialog')).to_be_visible()
@@ -58,14 +58,17 @@ def check(browser, engine, stalled):
     reader.reload()
     reader.wait_for_selector('#tree-hint')
     expect_motion(reader)
-    editor.click('#back-to-edit')
-    editor.tap('#enable-animation')
-    expect(editor.locator('#enable-animation')).to_have_text('Aktifkan animasi')
+    reader.emulate_media(reduced_motion='reduce')
+    reader.wait_for_function('cardMotion.matches && document.getAnimations().length===0',polling=100)
+    reader.emulate_media(reduced_motion='no-preference')
     expect_motion(reader)
-    editor.click('[value=create]')
+    # Pre-existing links may explicitly request muted playback and reduced motion.
+    legacy = ['Rani','Selamat Natal!','','','id','muted','reduce']
+    encoded = base64.urlsafe_b64encode(json.dumps(legacy).encode()).decode().rstrip('=')
     frozen = ctx.new_page()
     frozen.emulate_media(reduced_motion='no-preference')
-    frozen.goto(editor.input_value('#share-url'))
+    frozen.goto(SITE+'#k3.'+encoded)
+    assert frozen.evaluate("cardMotion.matches && cardSettings.audio==='muted'")
     frozen.evaluate("window.still = document.querySelector('#santa-flight').style.transform")
     frozen.wait_for_timeout(460)
     assert frozen.evaluate("""document.getAnimations().length===0 &&

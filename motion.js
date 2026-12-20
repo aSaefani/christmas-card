@@ -1,43 +1,19 @@
 (() => {
   'use strict';
   const system = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const control = document.getElementById('enable-animation');
-  const key = 'christmas-card-allow-motion';
   const motion = window.cardMotion = new EventTarget();
-  const fixed = window.cardSettings?.motion;
-  let preference = null;
+  // Respect older cards sent with reduced motion and the reader's device setting.
+  const reducedCard = window.cardSettings?.motion === 'reduce';
   function sync() {
-    // Only an explicit request to reduce animation travels with the link.
-    // An automatic card still respects the reader's device accessibility setting.
-    motion.setting = fixed || (preference === 'false' ? 'reduce' : 'auto');
-    const reduce = motion.setting === 'reduce' || (system.matches && preference !== 'true');
+    const reduce = reducedCard || system.matches;
     document.documentElement.classList.toggle('reduce-motion', reduce);
-    if (control) {
-      control.hidden = false;
-      window.cardLanguage.text(control, reduce ? 'Aktifkan animasi' : 'Kurangi gerak');
-    }
     if (motion.matches === reduce) return;
     motion.matches = reduce;
     motion.dispatchEvent(new Event('change'));
   }
-  function restore() {
-    try { preference = localStorage.getItem(key); } catch (_) {}
-    sync();
-  }
-  control?.addEventListener('click', () => {
-    preference = String(motion.matches);
-    try { localStorage.setItem(key, preference); } catch (_) {}
-    sync();
-  });
-  if (!fixed) {
-    window.addEventListener('storage', event => {
-      if (event.key === key || event.key === null) restore();
-    });
-    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
-  }
   if (system.addEventListener) system.addEventListener('change', sync);
   else system.addListener(sync);
-  restore();
+  sync();
 
   // Some embedded tabs report visible but never deliver a frame. Race a
   // watchdog against each request and return to native timing as soon as it works.

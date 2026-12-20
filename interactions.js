@@ -4,39 +4,24 @@
 
   const $ = (id) => document.getElementById(id);
   const giftDialog = $('gift-dialog');
-  const label = (button, text) => {
-    if (!button) return;
-    const target = button.querySelector('[data-label]');
-    ui.text(target || button, text);
-  };
   let soundActive = false;
   let audioContext = null;
   let musicGain = null;
   let musicLevel = .85;
-  const soundControls = document.querySelectorAll('#sound-toggle, .dialog-sound');
+  const soundControls = document.querySelectorAll('.dialog-sound');
   const muteKey = 'sepucuk-natal-muted';
-  const fixedAudio = window.cardSettings?.audio;
+  const fixedAudio = window.writing ? 'music' : window.cardSettings?.audio;
   let muted = fixedAudio === 'muted';
   if (!fixedAudio) {
     try { muted = localStorage.getItem(muteKey) === 'true'; } catch (_) {}
   }
-  window.cardAudioMuted = () => muted;
   function isPlaying() {
     return !muted && audioContext?.state === 'running';
   }
   function updateSoundToggle() {
     const playing = isPlaying();
     const action = playing ? 'Bisukan' : muted ? 'Bunyikan' : 'Putar musik';
-    for (const button of soundControls) {
-      if (button.id === 'sound-toggle') {
-        ui.aria(button, action);
-        if (muted || playing) button.setAttribute('aria-pressed', String(muted));
-        else button.removeAttribute('aria-pressed');
-        label(button, muted ? 'Dibisukan' : playing ? 'Suara aktif' : action);
-      } else {
-        label(button, action);
-      }
-    }
+    for (const button of soundControls) ui.text(button, action);
   }
   let melodyTimer = 0;
   let noteIndex = 0;
@@ -190,7 +175,7 @@
   }
   // A blocked resume can stay pending. Retry on a gesture using the same context.
   function unlockMusic(event) {
-    if (muted || isPlaying() || event.target.closest?.('#sound-toggle, .dialog-sound')) return;
+    if (muted || isPlaying() || event.target.closest?.('.dialog-sound')) return;
     startMusic();
   }
   document.addEventListener('pointerup', unlockMusic, { passive: true });

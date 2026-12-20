@@ -15,6 +15,8 @@ def run(browser, engine):
     ctx.add_init_script("""
       const Original = window.AudioContext || window.webkitAudioContext;
       window.notesStarted=0;
+      localStorage.setItem('sepucuk-natal-muted','true');
+      localStorage.setItem('christmas-card-allow-motion','false');
       if (Original) window.AudioContext=class extends Original {
         constructor(...args){ super(...args); window.currentAudio=this; }
         createOscillator(){ window.notesStarted++; return super.createOscillator(); }
@@ -30,44 +32,49 @@ def run(browser, engine):
 
     editor=visit(BASE)
     audio = engine=='chrome'
+    expect(editor.locator('#sound-toggle,#enable-animation')).to_have_count(0)
+    expect(editor.locator('.site-header button')).to_have_text(['ID','EN'])
+    assert editor.evaluate('!cardMotion.matches')
     if audio:
-        expect(editor.locator('#sound-toggle')).to_be_visible()
         editor.tap('#to')
         editor.wait_for_function('window.currentAudio?.state==="running" && notesStarted>0')
-        editor.tap('#sound-toggle')
-        expect(editor.locator('#sound-toggle')).to_have_text('Dibisukan')
     editor.fill('#to','W'*60)
     editor.fill('#message','Semoga bahagia.\n'*240)
     editor.click('[value=preview]')
     editor.eval_on_selector('#letter-dialog','d=>d.scrollTop=d.scrollHeight')
     if audio:
-        expect(editor.locator('#letter-dialog .dialog-sound')).to_have_text('Bunyikan')
+        preview_sound = editor.locator('#letter-dialog .dialog-sound')
+        expect(preview_sound).to_have_text('Bisukan')
+        preview_sound.tap()
+        expect(preview_sound).to_have_text('Bunyikan')
     editor.tap('#close-letter')
     editor.click('[value=create]')
     url=editor.input_value('#share-url')
     editor.click('#back-to-edit')
     assert not editor.evaluate("document.querySelector('#santa-flight').width > 0 && document.querySelector('#santa-flight').style.transform !== ''")
     page=visit(url)
+    assert page.evaluate("cardSettings.audio==='music' && cardSettings.motion==='auto' && !cardMotion.matches")
     if audio:
         expect(page.locator('#sound-toggle')).to_have_count(0)
-        assert not page.evaluate('window.currentAudio')
         page.tap('[data-gift="wish"]')
         sound = page.locator('#gift-dialog .dialog-sound')
-        expect(sound).to_have_text('Bunyikan')
-        assert not page.evaluate('notesStarted')
-        sound.tap()
         page.wait_for_function('currentAudio.state==="running" && notesStarted>0')
-        expect(editor.locator('#sound-toggle')).to_have_text('Dibisukan')
+        expect(sound).to_have_text('Bisukan')
         sound.tap()
         expect(sound).to_have_text('Bunyikan')
         page.tap('#close-gift')
         before=page.evaluate('notesStarted')
-        editor.tap('#sound-toggle')
-        expect(editor.locator('#sound-toggle')).not_to_have_text('Dibisukan')
+        editor.click('[value=preview]')
+        expect(preview_sound).to_have_text('Bunyikan')
+        preview_sound.tap()
+        expect(preview_sound).to_have_text('Bisukan')
+        editor.tap('#close-letter')
         page.tap('[data-gift="wish"]')
         expect(sound).to_have_text('Bunyikan')
-        page.tap('#close-gift')
         assert page.evaluate('notesStarted')==before
+        sound.tap()
+        expect(sound).to_have_text('Bisukan')
+        page.tap('#close-gift')
     for gift in ('wish','star','rudolph'):
         page.tap('[data-gift="'+gift+'"]')
         expect(page.locator('#gift-dialog')).to_be_visible()
