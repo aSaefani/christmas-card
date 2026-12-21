@@ -77,6 +77,8 @@
     return;
   }
 
+  if (new URLSearchParams(location.search).get('saved') !== '1') return;
+
   const library = byId('library');
   const install = byId('install-app');
   const help = byId('install-help');
@@ -147,8 +149,8 @@
     }
   }
   showLetters();
-  if (new URLSearchParams(location.search).has('saved') && list.childElementCount) {
-    library.open = true;
+  library.open = true;
+  if (list.childElementCount) {
     requestAnimationFrame(() => library.scrollIntoView({ block: 'center' }));
   }
   document.addEventListener('card-language', showLetters);
