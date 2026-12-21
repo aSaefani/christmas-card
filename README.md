@@ -42,8 +42,8 @@ Saat surat pertama kali dibuka, Santa melintas dan menjatuhkan amplop. Pembacaan
 
 ## Pasang aplikasi dan baca offline
 
-- Buka editor melalui HTTPS. Di bagian bawah, buka **Surat tersimpan** lalu pilih **Pasang aplikasi**. Di Safari iPhone, buka menu Bagikan dan pilih Tambahkan ke Layar Utama.
-- Saat terhubung ke internet, buka surat dari tautan dan pilih **Simpan offline di perangkat ini**. Tunggu konfirmasi. Untuk membacanya lagi, buka editor di browser atau aplikasi yang sama lalu buka **Surat tersimpan**.
+- Buka editor melalui HTTPS. Buka [halaman surat tersimpan](https://christmas-card-ark.pages.dev/?saved=1) lalu pilih **Pasang aplikasi**. Di Safari iPhone, buka menu Bagikan dan pilih Tambahkan ke Layar Utama.
+- Saat terhubung ke internet, buka surat dari tautan dan pilih **Simpan offline di perangkat ini**. Tunggu konfirmasi. Untuk membacanya lagi, buka [halaman surat tersimpan](https://christmas-card-ark.pages.dev/?saved=1) di browser atau aplikasi yang sama.
 - Yang disimpan adalah salinan tautan lengkap di penyimpanan browser. Orang lain dengan akses ke profil browser yang sama dapat membacanya. Aplikasi terpasang dan browser bisa memiliki penyimpanan berbeda. Tidak ada sinkronisasi antarperangkat.
 - Pilih **Hapus** di samping nama penerima untuk menghapus salinan lokal. Penghapusan data situs juga menghapus surat. Simpan tautan asli sebagai cadangan.
 
