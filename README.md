@@ -4,7 +4,7 @@
 
 [![Pratinjau kartu Natal ASCII dari tulisan pertama hingga surat dibuka](assets/promo/christmas-card-preview.gif)](https://christmas-card-ark.pages.dev/christmas-card-preview.mp4)
 
-[Putar video dengan musik ? 33 detik](https://christmas-card-ark.pages.dev/christmas-card-preview.mp4) ? [Buat kartu sendiri](https://christmas-card-ark.pages.dev/)
+[Putar video dengan musik (33 detik)](https://christmas-card-ark.pages.dev/christmas-card-preview.mp4)  |  [Buat kartu sendiri](https://christmas-card-ark.pages.dev/)
 
 Tulis nama penerima dan isi surat. Nama pengirim boleh dikosongkan. Pilih **Pratinjau surat** untuk membaca hasilnya, lalu **Buat tautan** untuk menyalin tautan atau membagikannya melalui perangkat yang mendukung.
 
