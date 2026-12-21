@@ -2,7 +2,7 @@
 
 **Kalau Santa membawa suratmu malam ini, untuk siapa?**
 
-[![Pratinjau kartu Natal ASCII dari tulisan pertama hingga surat dibuka](assets/promo/christmas-card-preview.gif)](https://christmas-card-ark.pages.dev/christmas-card-preview.mp4)
+[![Santa mengantarkan surat Natal ASCII. Klik untuk memutar video lengkap.](assets/promo/christmas-card-teaser.webp)](https://christmas-card-ark.pages.dev/christmas-card-preview.mp4)
 
 [Putar video dengan musik (33 detik)](https://christmas-card-ark.pages.dev/christmas-card-preview.mp4)  |  [Buat kartu sendiri](https://christmas-card-ark.pages.dev/)
 
