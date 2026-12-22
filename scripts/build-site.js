@@ -15,8 +15,6 @@ html = html.replace(
   /href="(assets\/icons\/[\w.-]+)"/g,
   (_, source) => 'href="' + copyAsset(source) + '"',
 );
-// The README links to this film. The card itself never requests it.
-copyAsset('assets/promo/christmas-card-preview.mp4');
 const preview = copyAsset('assets/images/share-preview.webp');
 let imageUrl = './' + preview;
 
