@@ -4,14 +4,6 @@
 
 [Buat kartu sendiri](https://christmas-card-ark.pages.dev/)
 
-## Lihat cara kerja kartu
-
-https://github.com/user-attachments/assets/dff5de9a-ca89-4cb3-9bae-b3690ed01fbd
-
-[Unduh video asli (MP4)](assets/promo/Christmas-Card-Promotional-Film.mp4)
-
-Video ini menunjukkan alur Christmas Card dari awal sampai akhir: menulis surat dan menambahkan tanda tangan, memilih tema serta musik, membagikan tautan atau QR, lalu penerima menggoyangkan ponsel untuk membuka surat. Di dalamnya juga terlihat animasi Santa, hadiah interaktif, dan rasi bintang nama penerima.
-
 Tulis nama penerima dan isi surat. Nama pengirim boleh dikosongkan. Pilih **Pratinjau surat** untuk membaca hasilnya, lalu **Buat tautan** untuk menyalin tautan atau membagikannya melalui perangkat yang mendukung.
 
 Penerima bisa membuka surat dengan menggoyangkan ponsel tiga kali, memilih **Buka tanpa goyangan**, atau mengeklik pohon di komputer. Kartu juga memuat tiga hadiah ASCII, salju, musik, dan rasi nama yang bisa disimpan sebagai PNG. Di bagian atas editor hanya ada pilihan bahasa. Penerima tetap bisa membisukan suara dari surat atau hadiah.
