@@ -6,7 +6,9 @@
 
 ## Lihat cara kerja kartu
 
-[Tonton video promosi 60 detik](assets/promo/Christmas-Card-Promotional-Film.mp4)
+https://github.com/user-attachments/assets/dff5de9a-ca89-4cb3-9bae-b3690ed01fbd
+
+[Unduh video asli (MP4)](assets/promo/Christmas-Card-Promotional-Film.mp4)
 
 Video ini menunjukkan alur Christmas Card dari awal sampai akhir: menulis surat dan menambahkan tanda tangan, memilih tema serta musik, membagikan tautan atau QR, lalu penerima menggoyangkan ponsel untuk membuka surat. Di dalamnya juga terlihat animasi Santa, hadiah interaktif, dan rasi bintang nama penerima.
 
